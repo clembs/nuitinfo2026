@@ -262,7 +262,9 @@
     if (!R.canvas) return;
     redimensionnerCanvas();
     if (!N) return;
-    recalerLettres();
+    var transformationSite = recalerParReperes();
+    if (L.extraites && L.n) transformationSite = recalerLettres();
+    recalerPingouinEtTraits(transformationSite);
     var largeurMonde = J.monde.w, hauteurMonde = J.monde.h;
     replacerObjetsJeu();
     if (J.phase !== 'preparation') {

@@ -288,6 +288,25 @@
     if (fin) { leverCrayon(); message('Encre ' + PAL.noms[t.c] + ' épuisée.', 'alerte'); }
   }
 
+  function recalerPingouinEtTraits(transformation) {
+    if (!N || (transformation.x === 1 && transformation.y === 1 && !transformation.tx && !transformation.ty)) return;
+    function appliquer(p) {
+      p.x = transformation.x * p.x + transformation.tx;
+      p.y = transformation.y * p.y + transformation.ty;
+    }
+    if (!PG.ecran) appliquer(PG);
+    N.traits.forEach(function (t) {
+      t.pts.forEach(appliquer);
+    });
+    physViderSegments();
+    N.traits.forEach(function (t) {
+      for (var i = 1; i < t.pts.length; i++) {
+        var a = t.pts[i - 1], b = t.pts[i];
+        physAjouterSegment({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, r: CONFIG.traits.epaisseur / 2, c: t.c });
+      }
+    });
+  }
+
   function choisirCouleur(rang) {
     var ci = N.couleursCrayons[rang];
     if (ci == null || ci === PG.couleur) return;

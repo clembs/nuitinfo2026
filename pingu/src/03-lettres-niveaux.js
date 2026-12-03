@@ -132,8 +132,12 @@
 
   // Recale les positions d'origine si le zoom ou la largeur de la page change.
   function recalerLettres() {
-    if (!L.extraites || !L.n) return;
+    var identite = { x: 1, y: 1, tx: 0, ty: 0 };
+    if (!L.extraites || !L.n) return identite;
     var range = document.createRange(), P = Phys, sx = window.scrollX, sy = window.scrollY;
+    var correspondances = [];
+    var sommeX = 0, sommeY = 0, sommeXX = 0, sommeYY = 0, sommeNouvelleX = 0, sommeNouvelleY = 0;
+    var sommeXYX = 0, sommeXYY = 0;
     for (var i = 0; i < L.n; i++) {
       var noeud = L.noeud[i];
       if (!noeud.isConnected) continue;
@@ -145,12 +149,36 @@
       }
       if (!rr) continue;
       var x = rr.left + rr.width / 2 + sx, y = rr.top + rr.height / 2 + sy;
-      var dx = x - L.x0[i], dy = y - L.y0[i];
-      if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) continue;
-      L.x0[i] = x; L.y0[i] = y;
-      P.x[i] += dx; P.px[i] += dx; P.ax[i] += dx;
-      P.y[i] += dy; P.py[i] += dy; P.ay[i] += dy;
+      var ancienX = L.x0[i], ancienY = L.y0[i];
+      correspondances.push({ i: i, x: x, y: y, ancienX: ancienX, ancienY: ancienY });
+      sommeX += ancienX; sommeY += ancienY;
+      sommeXX += ancienX * ancienX; sommeYY += ancienY * ancienY;
+      sommeNouvelleX += x; sommeNouvelleY += y;
+      sommeXYX += ancienX * x; sommeXYY += ancienY * y;
     }
+    var n = correspondances.length;
+    if (!n) return identite;
+    var varianceX = sommeXX - sommeX * sommeX / n, varianceY = sommeYY - sommeY * sommeY / n;
+    var transformation = {
+      x: varianceX > 1e-6 ? (sommeXYX - sommeX * sommeNouvelleX / n) / varianceX : 1,
+      y: varianceY > 1e-6 ? (sommeXYY - sommeY * sommeNouvelleY / n) / varianceY : 1,
+      tx: 0, ty: 0
+    };
+    var moyenneNouvelleX = sommeNouvelleX / n, moyenneNouvelleY = sommeNouvelleY / n;
+    transformation.tx = moyenneNouvelleX - transformation.x * sommeX / n;
+    transformation.ty = moyenneNouvelleY - transformation.y * sommeY / n;
+    correspondances.forEach(function (p) {
+      var i = p.i, correctionX = p.x - (transformation.x * p.ancienX + transformation.tx);
+      var correctionY = p.y - (transformation.y * p.ancienY + transformation.ty);
+      P.x[i] = transformation.x * P.x[i] + transformation.tx + correctionX;
+      P.px[i] = transformation.x * P.px[i] + transformation.tx + correctionX;
+      P.ax[i] = transformation.x * P.ax[i] + transformation.tx + correctionX;
+      P.y[i] = transformation.y * P.y[i] + transformation.ty + correctionY;
+      P.py[i] = transformation.y * P.py[i] + transformation.ty + correctionY;
+      P.ay[i] = transformation.y * P.ay[i] + transformation.ty + correctionY;
+      L.x0[i] = p.x; L.y0[i] = p.y;
+    });
+    return transformation;
   }
 
   // Remet les lettres à leur place d'origine, figées (avant la chute).
@@ -223,6 +251,45 @@
       w: w, h: h
     };
   }
+  function ajusterCoordonnees(points) {
+    if (!points.length) return { echelle: 1, decalage: 0 };
+    var ancien = 0, nouveau = 0, ancienCarre = 0, ancienNouveau = 0;
+    points.forEach(function (p) {
+      ancien += p.ancien; nouveau += p.nouveau;
+      ancienCarre += p.ancien * p.ancien; ancienNouveau += p.ancien * p.nouveau;
+    });
+    var n = points.length, variance = ancienCarre - ancien * ancien / n;
+    var echelle = variance > 1e-6 ? (ancienNouveau - ancien * nouveau / n) / variance : 1;
+    return { echelle: echelle, decalage: nouveau / n - echelle * ancien / n };
+  }
+  function initialiserReperes() {
+    var elements = [], vus = new Set();
+    function ajouter(el) {
+      if (el && el.isConnected && !vus.has(el)) { vus.add(el); elements.push(el); }
+    }
+    [N.def.depart].concat(['boites', 'solides'].reduce(function (tous, cle) {
+      return tous.concat(N.def[cle] || []);
+    }, [])).forEach(function (d) {
+      if (d && d.ancre && d.ancre.charAt(0) !== '@') ajouter($1(d.ancre));
+    });
+    N.solides.concat(N.poussables, N.zones, N.boutonsPeinture, N.interactifs).forEach(function (o) { ajouter(o.el); });
+    $$('.tomber').forEach(ajouter);
+    ajouter(J.boutonCommencer);
+    N.reperes = elements.map(function (el) { return { el: el, rect: rectDoc(el) }; });
+  }
+  function recalerParReperes() {
+    if (!N || !N.reperes || !N.reperes.length) return { x: 1, y: 1, tx: 0, ty: 0 };
+    var pointsX = [], pointsY = [];
+    N.reperes.forEach(function (repere) {
+      if (!repere.el.isConnected) return;
+      var avant = repere.rect, apres = rectDoc(repere.el);
+      pointsX.push({ ancien: avant.x, nouveau: apres.x }, { ancien: avant.x + avant.w, nouveau: apres.x + apres.w });
+      pointsY.push({ ancien: avant.y, nouveau: apres.y }, { ancien: avant.y + avant.h, nouveau: apres.y + apres.h });
+      repere.rect = apres;
+    });
+    var x = ajusterCoordonnees(pointsX), y = ajusterCoordonnees(pointsY);
+    return { x: x.echelle, y: y.echelle, tx: x.decalage, ty: y.decalage };
+  }
   // Hauteur de remplissage : px depuis le fond intérieur de la boîte, ou "40%".
   function hauteurNiveau(v, ih, defaut) {
     if (v == null) return defaut;
@@ -240,7 +307,7 @@
     N = {
       def: def, id: def.id || 'niveau', nom: def.nom || def.id || 'Niveau',
       boites: [], solides: [], poussables: [], zones: [], boutonsPeinture: [], interactifs: [],
-      objets: {}, traits: [], modifs: [], encre: {}, couleursCrayons: [], ventZone: null
+      objets: {}, traits: [], modifs: [], encre: {}, couleursCrayons: [], ventZone: null, reperes: []
     };
     J.monde = { w: docLargeur(), h: docHauteur() };
 
@@ -285,6 +352,7 @@
 
     // e) Éléments du site.
     detecterElementsSite();
+    initialiserReperes();
   }
 
   function placerBoite(b) {
