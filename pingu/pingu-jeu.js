@@ -1005,8 +1005,8 @@
       var actif = it.type === 'reglage' ? (nombre(it.el.value, 0) > nombre(it.el.min, 0)) : !!it.etat;
       ciblesSolides(d.cibles).forEach(function (s) {
         var v = action === 'basculer' ? (actif ? !s.actifInitial : s.actifInitial)
-              : action === 'ouvrir' ? (actif ? false : s.actifInitial)
-              : (actif ? true : s.actifInitial);
+          : action === 'ouvrir' ? (actif ? false : s.actifInitial)
+            : (actif ? true : s.actifInitial);
         if (s.actif !== v) { s.actif = v; if (s.el) s.el.classList.toggle('pingu-inactif', !v); }
       });
       physReveillerTout();
@@ -1117,28 +1117,52 @@
      le déplacement est refusé. */
   function deplacerAxe(dx, dy) {
     var c = CONFIG.pingouin.collision, demi = c / 2;
-    var nx = borner(PG.x + dx, demi, J.monde.w - demi), ny = borner(PG.y + dy, demi, J.monde.h - demi);
-    dx = nx - PG.x; dy = ny - PG.y;
+    var PG_x_apres_mouvement = borner(PG.x + dx, demi, J.monde.w - demi);
+    var PG_y_apres_mouvement = borner(PG.y + dy, demi, J.monde.h - demi);
+    dx = PG_x_apres_mouvement - PG.x;
+    dy = PG_y_apres_mouvement - PG.y;
     if (!dx && !dy) return;
-    var avant = rectPingouin(), apres = { x: nx - demi, y: ny - demi, w: c, h: c };
+    var avant = rectPingouin()
+    var apres = {
+      x: PG_x_apres_mouvement - demi,
+      y: PG_y_apres_mouvement - demi,
+      w: c, h: c
+    };
     for (var k = 0; k < N.poussables.length; k++) {
-      var p = N.poussables[k];
+      var objet = N.poussables[k];
       // On ne pousse que ce qu'on vient de toucher (un élément déjà sous Pingu, on en sort librement).
-      if (!chevauche(apres, p) || chevaucheDe(avant, p, 1)) continue;
-      var mx = 0, my = 0;
-      if (dx > 0) mx = apres.x + apres.w - p.x; else if (dx < 0) mx = apres.x - (p.x + p.w);
-      if (dy > 0) my = apres.y + apres.h - p.y; else if (dy < 0) my = apres.y - (p.y + p.h);
-      var cand = { x: p.x + mx, y: p.y + my, w: p.w, h: p.h };
-      if (poussableBloque(cand, p)) {
+      if (!chevauche(apres, objet) || chevaucheDe(avant, objet, 1)) continue;
+      var dx_objet = 0, dy_objet = 0;
+
+      if (dx > 0 && avant.x + demi < objet.x)
+        dx_objet = apres.x + apres.w - objet.x;
+      else if (dx < 0 && avant.x + demi > objet.x + objet.w)
+        dx_objet = apres.x - (objet.x + objet.w);
+
+      if (dy > 0 && avant.y + demi < objet.y)
+        dy_objet = apres.y + apres.h - objet.y;
+      else if (dy < 0 && avant.y + demi > objet.y + objet.h)
+        dy_objet = apres.y - (objet.y + objet.h);
+
+      var cand = { x: objet.x + dx_objet, y: objet.y + dy_objet, w: objet.w, h: objet.h };
+      if (poussableBloque(cand, objet)) {
         // Refus : Pingu s'arrête au contact de l'élément.
-        if (dx > 0) nx = p.x - demi; else if (dx < 0) nx = p.x + p.w + demi;
-        if (dy > 0) ny = p.y - demi; else if (dy < 0) ny = p.y + p.h + demi;
-        signalerBlocage(p);
+        if (dx > 0)
+          PG_x_apres_mouvement = objet.x - demi;
+        else if (dx < 0)
+          PG_x_apres_mouvement = objet.x + objet.w + demi;
+
+        if (dy > 0)
+          PG_y_apres_mouvement = objet.y - demi;
+        else if (dy < 0)
+          PG_y_apres_mouvement = objet.y + objet.h + demi;
+
+        signalerBlocage(objet);
         break;
       }
-      deplacerPoussable(p, mx, my);
+      deplacerPoussable(objet, dx_objet, dy_objet);
     }
-    PG.x = nx; PG.y = ny;
+    PG.x = PG_x_apres_mouvement; PG.y = PG_y_apres_mouvement;
   }
 
   function poussableBloque(r, soi) {
@@ -1155,6 +1179,12 @@
     return false;
   }
 
+  /**
+   * Déplace un objet poussable et réveille la physique des zones concernées.
+   * @param {object} p Objet poussable à déplacer.
+   * @param {number} dx Déplacement horizontal en pixels.
+   * @param {number} dy Déplacement vertical en pixels.
+   */
   function deplacerPoussable(p, dx, dy) {
     p.ox += dx; p.oy += dy; p.x += dx; p.y += dy;
     p.el.style.translate = p.ox.toFixed(2) + 'px ' + p.oy.toFixed(2) + 'px';
@@ -1308,43 +1338,43 @@
   /* ---- Apparence (SVG) ---- */
   var SVG_PINGOUIN =
     '<div class="pingu-pingouin__dessus">' +
-      '<svg class="pingu-svg" viewBox="-50 -50 100 100" aria-hidden="true">' +
-        '<ellipse class="pingu-ombre" cx="3" cy="7" rx="31" ry="34"/>' +
-        '<g class="pingu-pied pingu-pied--g"><ellipse cx="-11" cy="-27" rx="7" ry="10"/></g>' +
-        '<g class="pingu-pied pingu-pied--d"><ellipse cx="11" cy="-27" rx="7" ry="10"/></g>' +
-        '<g class="pingu-crayon-svg">' +
-          '<g class="pingu-crayon-ombre"><rect x="-4.5" y="2" width="9" height="46" rx="2"/></g>' +
-          '<g class="pingu-crayon-corps">' +
-            '<rect class="pingu-crayon-bois" x="-4.5" y="7" width="9" height="36" rx="1"/>' +
-            '<rect class="pingu-crayon-gomme" x="-4.5" y="42" width="9" height="6" rx="2"/>' +
-            '<polygon class="pingu-crayon-taille" points="-4.5,7 4.5,7 0,-3"/>' +
-            '<polygon class="pingu-crayon-mine" points="-1.7,1.5 1.7,1.5 0,-3"/>' +
-          '</g>' +
-        '</g>' +
-        '<ellipse class="pingu-aile pingu-aile--g" cx="-26" cy="6" rx="7.5" ry="17"/>' +
-        '<ellipse class="pingu-aile pingu-aile--d" cx="26" cy="6" rx="7.5" ry="17"/>' +
-        '<ellipse class="pingu-dos" cx="0" cy="8" rx="25" ry="29"/>' +
-        '<ellipse class="pingu-queue" cx="0" cy="35" rx="8" ry="5"/>' +
-        '<circle class="pingu-tete" cx="0" cy="-8" r="20"/>' +
-        '<path class="pingu-masque" d="M-15 -13 Q0 -6 15 -13 Q14 -27 0 -28 Q-14 -27 -15 -13Z"/>' +
-        '<circle class="pingu-oeil" cx="-7" cy="-18" r="3.3"/><circle class="pingu-oeil" cx="7" cy="-18" r="3.3"/>' +
-        '<circle class="pingu-pupille" cx="-7" cy="-19" r="1.8"/><circle class="pingu-pupille" cx="7" cy="-19" r="1.8"/>' +
-        '<path class="pingu-bec" d="M-5 -25 Q0 -41 5 -25Z"/>' +
-        '<ellipse class="pingu-reflet" cx="-7" cy="-1" rx="7" ry="4"/>' +
-      '</svg>' +
+    '<svg class="pingu-svg" viewBox="-50 -50 100 100" aria-hidden="true">' +
+    '<ellipse class="pingu-ombre" cx="3" cy="7" rx="31" ry="34"/>' +
+    '<g class="pingu-pied pingu-pied--g"><ellipse cx="-11" cy="-27" rx="7" ry="10"/></g>' +
+    '<g class="pingu-pied pingu-pied--d"><ellipse cx="11" cy="-27" rx="7" ry="10"/></g>' +
+    '<g class="pingu-crayon-svg">' +
+    '<g class="pingu-crayon-ombre"><rect x="-4.5" y="2" width="9" height="46" rx="2"/></g>' +
+    '<g class="pingu-crayon-corps">' +
+    '<rect class="pingu-crayon-bois" x="-4.5" y="7" width="9" height="36" rx="1"/>' +
+    '<rect class="pingu-crayon-gomme" x="-4.5" y="42" width="9" height="6" rx="2"/>' +
+    '<polygon class="pingu-crayon-taille" points="-4.5,7 4.5,7 0,-3"/>' +
+    '<polygon class="pingu-crayon-mine" points="-1.7,1.5 1.7,1.5 0,-3"/>' +
+    '</g>' +
+    '</g>' +
+    '<ellipse class="pingu-aile pingu-aile--g" cx="-26" cy="6" rx="7.5" ry="17"/>' +
+    '<ellipse class="pingu-aile pingu-aile--d" cx="26" cy="6" rx="7.5" ry="17"/>' +
+    '<ellipse class="pingu-dos" cx="0" cy="8" rx="25" ry="29"/>' +
+    '<ellipse class="pingu-queue" cx="0" cy="35" rx="8" ry="5"/>' +
+    '<circle class="pingu-tete" cx="0" cy="-8" r="20"/>' +
+    '<path class="pingu-masque" d="M-15 -13 Q0 -6 15 -13 Q14 -27 0 -28 Q-14 -27 -15 -13Z"/>' +
+    '<circle class="pingu-oeil" cx="-7" cy="-18" r="3.3"/><circle class="pingu-oeil" cx="7" cy="-18" r="3.3"/>' +
+    '<circle class="pingu-pupille" cx="-7" cy="-19" r="1.8"/><circle class="pingu-pupille" cx="7" cy="-19" r="1.8"/>' +
+    '<path class="pingu-bec" d="M-5 -25 Q0 -41 5 -25Z"/>' +
+    '<ellipse class="pingu-reflet" cx="-7" cy="-1" rx="7" ry="4"/>' +
+    '</svg>' +
     '</div>' +
     '<div class="pingu-pingouin__profil">' +
-      '<svg class="pingu-svg" viewBox="-40 -50 80 100" aria-hidden="true">' +
-        '<ellipse class="pingu-pied" cx="-3" cy="44" rx="10" ry="4.5"/>' +
-        '<ellipse class="pingu-pied pingu-pied--avant" cx="11" cy="44" rx="10" ry="4.5"/>' +
-        '<path class="pingu-dos" d="M-2 -46C22 -46 26 -20 24 2C22 30 14 42 0 42C-18 42-26 28-26 4C-26-24-20-46-2-46Z"/>' +
-        '<path class="pingu-ventre" d="M6 -24C18 -22 20 -4 18 14C16 32 8 38 0 38C-8 38-10 26-8 8C-6 -12-4 -24 6 -24Z"/>' +
-        '<circle class="pingu-oeil" cx="9" cy="-31" r="4.6"/><circle class="pingu-pupille" cx="11" cy="-31" r="2.3"/>' +
-        '<path class="pingu-bec" d="M20 -32L35 -27L20 -22Z"/>' +
-        '<g transform="translate(-13 16) rotate(-32)"><rect class="pingu-crayon-bois" x="-3" y="-6" width="6" height="26" rx="1"/>' +
-          '<polygon class="pingu-crayon-taille" points="-3,20 3,20 0,27"/></g>' +
-        '<ellipse class="pingu-aile" cx="-13" cy="2" rx="7" ry="19" transform="rotate(14 -13 2)"/>' +
-      '</svg>' +
+    '<svg class="pingu-svg" viewBox="-40 -50 80 100" aria-hidden="true">' +
+    '<ellipse class="pingu-pied" cx="-3" cy="44" rx="10" ry="4.5"/>' +
+    '<ellipse class="pingu-pied pingu-pied--avant" cx="11" cy="44" rx="10" ry="4.5"/>' +
+    '<path class="pingu-dos" d="M-2 -46C22 -46 26 -20 24 2C22 30 14 42 0 42C-18 42-26 28-26 4C-26-24-20-46-2-46Z"/>' +
+    '<path class="pingu-ventre" d="M6 -24C18 -22 20 -4 18 14C16 32 8 38 0 38C-8 38-10 26-8 8C-6 -12-4 -24 6 -24Z"/>' +
+    '<circle class="pingu-oeil" cx="9" cy="-31" r="4.6"/><circle class="pingu-pupille" cx="11" cy="-31" r="2.3"/>' +
+    '<path class="pingu-bec" d="M20 -32L35 -27L20 -22Z"/>' +
+    '<g transform="translate(-13 16) rotate(-32)"><rect class="pingu-crayon-bois" x="-3" y="-6" width="6" height="26" rx="1"/>' +
+    '<polygon class="pingu-crayon-taille" points="-3,20 3,20 0,27"/></g>' +
+    '<ellipse class="pingu-aile" cx="-13" cy="2" rx="7" ry="19" transform="rotate(14 -13 2)"/>' +
+    '</svg>' +
     '</div>';
 
   var SVG_TETE = '<svg class="pingu-hud__icone" viewBox="-24 -28 48 52" aria-hidden="true"><circle r="20" fill="#2b3447"/>' +
@@ -1661,19 +1691,19 @@
     var h = UI.hud;
     h.innerHTML =
       '<div class="pingu-hud__entete">' + SVG_TETE +
-        '<span class="pingu-hud__titre"><b>Pingu</b> · <span class="pingu-hud__niveau"></span></span>' +
-        '<button type="button" class="pingu-hud__replier" data-action="replier" title="Replier / déplier">–</button>' +
+      '<span class="pingu-hud__titre"><b>Pingu</b> · <span class="pingu-hud__niveau"></span></span>' +
+      '<button type="button" class="pingu-hud__replier" data-action="replier" title="Replier / déplier">–</button>' +
       '</div>' +
       '<div class="pingu-hud__corps">' +
-        '<p class="pingu-hud__consigne"></p>' +
-        '<div class="pingu-hud__section">Crayons</div>' +
-        '<div class="pingu-hud__crayons"></div>' +
-        '<div class="pingu-hud__section">Boîtes</div>' +
-        '<div class="pingu-hud__boites"></div>' +
-        '<div class="pingu-hud__actions">' +
-          '<button type="button" class="pingu-btn" data-action="aide">Aide <kbd>' + toucheAffichee('aide') + '</kbd></button>' +
-          '<button type="button" class="pingu-btn" data-action="recommencer">Recommencer <kbd>' + toucheAffichee('recommencer') + '</kbd></button>' +
-        '</div>' +
+      '<p class="pingu-hud__consigne"></p>' +
+      '<div class="pingu-hud__section">Crayons</div>' +
+      '<div class="pingu-hud__crayons"></div>' +
+      '<div class="pingu-hud__section">Boîtes</div>' +
+      '<div class="pingu-hud__boites"></div>' +
+      '<div class="pingu-hud__actions">' +
+      '<button type="button" class="pingu-btn" data-action="aide">Aide <kbd>' + toucheAffichee('aide') + '</kbd></button>' +
+      '<button type="button" class="pingu-btn" data-action="recommencer">Recommencer <kbd>' + toucheAffichee('recommencer') + '</kbd></button>' +
+      '</div>' +
       '</div>';
     h.querySelector('.pingu-hud__niveau').textContent = N.nom;
     var cr = h.querySelector('.pingu-hud__crayons');
@@ -1789,25 +1819,25 @@
     var ti = toucheAffichee('interaction');
     ouvrirPanneau('aide',
       '<div class="pingu-carte">' +
-        '<h2>Comment jouer</h2>' +
-        '<p>Quand Pingu touche le bouton <b>Commencer</b>, les lettres de l\'article tombent comme du sable. ' +
-        'Remplis chaque boîte avec des lettres de <b>sa couleur</b>, jusqu\'à un niveau compris entre ses lignes <i>min</i> et <i>max</i>.</p>' +
-        '<table class="pingu-touches">' +
-          lg(['Z', 'Q', 'S', 'D'], 'Se déplacer (ou W A S D)') +
-          lg([toucheAffichee('crayon')], CONFIG.modeCrayon === 'maintien' ? 'Maintenir pour dessiner un trait' : 'Poser / lever le crayon') +
-          lg(['1', '2', '3', '…'], 'Choisir la couleur du crayon (ou ' + toucheAffichee('couleurSuivante') + ')') +
-          lg([ti], 'Activer un élément proche : bouton, curseur, menu dépliant') +
-          lg(['←', '→'], 'Régler un curseur (après ' + ti + ')') +
-          lg([toucheAffichee('recommencer')], 'Recommencer le niveau (tout est replacé)') +
-          lg([toucheAffichee('aide')], 'Afficher / masquer l\'aide (pause)') +
-        '</table>' +
-        '<ul class="pingu-legende">' +
-          '<li>Une lettre ne s\'appuie que sur les traits <b>de sa couleur</b> ; elle traverse les autres.</li>' +
-          '<li>Les éléments entourés de tirets se <b>poussent</b> en marchant contre eux.</li>' +
-          '<li>Les zones hachurées <b>repeignent</b> les lettres qui les traversent.</li>' +
-          '<li>Chaque crayon a un nombre de traits et une quantité d\'encre limités. En économiser rapporte des étoiles.</li>' +
-        '</ul>' +
-        '<div class="pingu-carte__actions"><button type="button" class="pingu-btn pingu-btn--principal" data-action="fermer">Jouer <kbd>Échap</kbd></button></div>' +
+      '<h2>Comment jouer</h2>' +
+      '<p>Quand Pingu touche le bouton <b>Commencer</b>, les lettres de l\'article tombent comme du sable. ' +
+      'Remplis chaque boîte avec des lettres de <b>sa couleur</b>, jusqu\'à un niveau compris entre ses lignes <i>min</i> et <i>max</i>.</p>' +
+      '<table class="pingu-touches">' +
+      lg(['Z', 'Q', 'S', 'D'], 'Se déplacer (ou W A S D)') +
+      lg([toucheAffichee('crayon')], CONFIG.modeCrayon === 'maintien' ? 'Maintenir pour dessiner un trait' : 'Poser / lever le crayon') +
+      lg(['1', '2', '3', '…'], 'Choisir la couleur du crayon (ou ' + toucheAffichee('couleurSuivante') + ')') +
+      lg([ti], 'Activer un élément proche : bouton, curseur, menu dépliant') +
+      lg(['←', '→'], 'Régler un curseur (après ' + ti + ')') +
+      lg([toucheAffichee('recommencer')], 'Recommencer le niveau (tout est replacé)') +
+      lg([toucheAffichee('aide')], 'Afficher / masquer l\'aide (pause)') +
+      '</table>' +
+      '<ul class="pingu-legende">' +
+      '<li>Une lettre ne s\'appuie que sur les traits <b>de sa couleur</b> ; elle traverse les autres.</li>' +
+      '<li>Les éléments entourés de tirets se <b>poussent</b> en marchant contre eux.</li>' +
+      '<li>Les zones hachurées <b>repeignent</b> les lettres qui les traversent.</li>' +
+      '<li>Chaque crayon a un nombre de traits et une quantité d\'encre limités. En économiser rapporte des étoiles.</li>' +
+      '</ul>' +
+      '<div class="pingu-carte__actions"><button type="button" class="pingu-btn pingu-btn--principal" data-action="fermer">Jouer <kbd>Échap</kbd></button></div>' +
       '</div>');
   }
 
@@ -1821,19 +1851,19 @@
     var s = J.score, m = J.meilleur, suivant = N.def.suivant && trouverNiveauExact(N.def.suivant);
     ouvrirPanneau('victoire',
       '<div class="pingu-carte">' +
-        '<h2>Niveau réussi !</h2>' +
-        '<div class="pingu-etoiles">' + etoilesHtml(s.etoiles, true) + '</div>' +
-        '<ul class="pingu-stats">' +
-          '<li><span>Encre utilisée</span><b>' + Math.round(s.ratio * 100) + ' %</b></li>' +
-          '<li><span>Traits</span><b>' + s.traits + '</b></li>' +
-          (m ? '<li><span>Meilleur score</span><b class="pingu-stats__etoiles">' + etoilesHtml(m.etoiles, false) + '</b></li>' : '') +
-        '</ul>' +
-        (s.conseil ? '<p class="pingu-carte__note">' + echapperHtml(s.conseil) + '</p>' : '') +
-        '<div class="pingu-carte__actions">' +
-          '<button type="button" class="pingu-btn" data-action="rejouer">Rejouer <kbd>' + toucheAffichee('recommencer') + '</kbd></button>' +
-          (suivant ? '<button type="button" class="pingu-btn pingu-btn--principal" data-action="suivant">Niveau suivant <kbd>' + toucheAffichee('niveauSuivant') + '</kbd></button>' : '') +
-          '<button type="button" class="pingu-btn" data-action="fermer">Fermer <kbd>Échap</kbd></button>' +
-        '</div>' +
+      '<h2>Niveau réussi !</h2>' +
+      '<div class="pingu-etoiles">' + etoilesHtml(s.etoiles, true) + '</div>' +
+      '<ul class="pingu-stats">' +
+      '<li><span>Encre utilisée</span><b>' + Math.round(s.ratio * 100) + ' %</b></li>' +
+      '<li><span>Traits</span><b>' + s.traits + '</b></li>' +
+      (m ? '<li><span>Meilleur score</span><b class="pingu-stats__etoiles">' + etoilesHtml(m.etoiles, false) + '</b></li>' : '') +
+      '</ul>' +
+      (s.conseil ? '<p class="pingu-carte__note">' + echapperHtml(s.conseil) + '</p>' : '') +
+      '<div class="pingu-carte__actions">' +
+      '<button type="button" class="pingu-btn" data-action="rejouer">Rejouer <kbd>' + toucheAffichee('recommencer') + '</kbd></button>' +
+      (suivant ? '<button type="button" class="pingu-btn pingu-btn--principal" data-action="suivant">Niveau suivant <kbd>' + toucheAffichee('niveauSuivant') + '</kbd></button>' : '') +
+      '<button type="button" class="pingu-btn" data-action="fermer">Fermer <kbd>Échap</kbd></button>' +
+      '</div>' +
       '</div>');
   }
 
@@ -1845,8 +1875,8 @@
     UI.defaite.innerHTML =
       '<div><b>Les lettres ne bougent plus…</b> ' + echapperHtml(ko.join(' ; ') || 'aucune boîte dans ce niveau') + '.</div>' +
       '<div class="pingu-defaite__actions">' +
-        '<button type="button" class="pingu-btn pingu-btn--principal" data-action="recommencer">Recommencer <kbd>' + toucheAffichee('recommencer') + '</kbd></button>' +
-        '<button type="button" class="pingu-btn" data-action="continuer">Continuer <kbd>Échap</kbd></button>' +
+      '<button type="button" class="pingu-btn pingu-btn--principal" data-action="recommencer">Recommencer <kbd>' + toucheAffichee('recommencer') + '</kbd></button>' +
+      '<button type="button" class="pingu-btn" data-action="continuer">Continuer <kbd>Échap</kbd></button>' +
       '</div>';
     UI.defaite.classList.add('pingu-defaite--visible');
     J.defaiteAffichee = true;
@@ -2354,8 +2384,10 @@
         phase: J.phase, niveau: N && N.id, lettres: L.n,
         pingouin: { x: Math.round(PG.x), y: Math.round(PG.y), couleur: nomCouleur(PG.couleur), crayon: PG.crayon },
         boites: N ? N.boites.map(function (b) {
-          return { couleur: PAL.noms[b.couleur], niveau: Math.round(b.niveau), min: Math.round(b.min), max: Math.round(b.max), lettres: b.nb, intrus: b.intrus, ok: b.ok,
-            parCouleur: Object.keys(b.compte || {}).reduce(function (o, k) { o[nomCouleur(+k)] = b.compte[k]; return o; }, {}), rect: { x: Math.round(b.x), y: Math.round(b.y), w: b.w, h: b.h } };
+          return {
+            couleur: PAL.noms[b.couleur], niveau: Math.round(b.niveau), min: Math.round(b.min), max: Math.round(b.max), lettres: b.nb, intrus: b.intrus, ok: b.ok,
+            parCouleur: Object.keys(b.compte || {}).reduce(function (o, k) { o[nomCouleur(+k)] = b.compte[k]; return o; }, {}), rect: { x: Math.round(b.x), y: Math.round(b.y), w: b.w, h: b.h }
+          };
         }) : [],
         encre: N ? N.couleursCrayons.map(function (ci) { var e = N.encre[ci]; return { couleur: PAL.noms[ci], traits: e.traits, traitsMax: e.traitsMax, longueur: Math.round(e.longueur), longueurMax: e.longueurMax }; }) : [],
         vitesseMax: Math.round(Phys.vitesseMax), enMouvement: Phys.nbRapides || 0, endormies: L.n ? Array.prototype.reduce.call(Phys.dort, function (s, v) { return s + v; }, 0) : 0,
