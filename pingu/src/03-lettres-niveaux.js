@@ -9,6 +9,7 @@
   var L = {
     n: 0, extraites: false,
     car: [], police: [], couleurTexte: [], el: [],
+    noeud: [], debut: [], longueur: [],
     decal: null, x0: null, y0: null, coul0: null, visible: null, ordre: null
   };
 
@@ -73,7 +74,7 @@
           if (rr) {
             if (st.transf === 'uppercase' || (st.transf === 'capitalize' && debutMot)) c = c.toUpperCase();
             else if (st.transf === 'lowercase') c = c.toLowerCase();
-            brut.push({ car: c, st: st, el: parent, x: rr.left + rr.width / 2 + sx, y: rr.top + rr.height / 2 + sy, w: rr.width });
+            brut.push({ car: c, st: st, el: parent, noeud: noeud, debut: i, longueur: lg, x: rr.left + rr.width / 2 + sx, y: rr.top + rr.height / 2 + sy, w: rr.width });
           }
           debutMot = false; i += lg;
         }
@@ -94,12 +95,14 @@
     physAllouer(n);
     L.n = n;
     L.car = new Array(n); L.police = new Array(n); L.couleurTexte = new Array(n); L.el = new Array(n);
+    L.noeud = new Array(n); L.debut = new Uint32Array(n); L.longueur = new Uint8Array(n);
     L.decal = new Float32Array(n); L.x0 = new Float32Array(n); L.y0 = new Float32Array(n);
     L.coul0 = new Int8Array(n); L.visible = new Uint8Array(n);
     var cache = new Map();
     garder.forEach(function (b, i) {
       L.car[i] = b.car; L.police[i] = b.st.police; L.couleurTexte[i] = b.st.couleur;
-      L.decal[i] = b.st.decal; L.el[i] = b.el;
+      L.decal[i] = b.st.decal; L.el[i] = b.el; L.noeud[i] = b.noeud;
+      L.debut[i] = b.debut; L.longueur[i] = b.longueur;
       L.x0[i] = b.x; L.y0[i] = b.y; L.visible[i] = 1;
       var r = borner(b.w * 0.48, b.st.taille * C.rayonMin, b.st.taille * C.rayonMax);
       Phys.r[i] = r; if (r > rMax) rMax = r;
@@ -125,6 +128,29 @@
     L.extraites = true;
     physDimensionner(J.monde.w, J.monde.h);
     if (rMax + 2 > Phys.margeSegs) { Phys.margeSegs = Math.ceil(rMax + 2); physReindexerSegments(); }
+  }
+
+  // Recale les positions d'origine si le zoom ou la largeur de la page change.
+  function recalerLettres() {
+    if (!L.extraites || !L.n) return;
+    var range = document.createRange(), P = Phys, sx = window.scrollX, sy = window.scrollY;
+    for (var i = 0; i < L.n; i++) {
+      var noeud = L.noeud[i];
+      if (!noeud.isConnected) continue;
+      range.setStart(noeud, L.debut[i]);
+      range.setEnd(noeud, L.debut[i] + L.longueur[i]);
+      var rects = range.getClientRects(), rr = null;
+      for (var k = 0; k < rects.length; k++) {
+        if (rects[k].width > 0.5 && rects[k].height > 0.5) { rr = rects[k]; break; }
+      }
+      if (!rr) continue;
+      var x = rr.left + rr.width / 2 + sx, y = rr.top + rr.height / 2 + sy;
+      var dx = x - L.x0[i], dy = y - L.y0[i];
+      if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) continue;
+      L.x0[i] = x; L.y0[i] = y;
+      P.x[i] += dx; P.px[i] += dx; P.ax[i] += dx;
+      P.y[i] += dy; P.py[i] += dy; P.ay[i] += dy;
+    }
   }
 
   // Remet les lettres à leur place d'origine, figées (avant la chute).

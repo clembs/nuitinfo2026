@@ -262,8 +262,14 @@
     if (!R.canvas) return;
     redimensionnerCanvas();
     if (!N) return;
-    if (J.phase === 'preparation') replacerObjetsJeu();
-    else J.monde = { w: Math.max(J.monde.w, docLargeur()), h: Math.max(J.monde.h, docHauteur()) };
+    recalerLettres();
+    var largeurMonde = J.monde.w, hauteurMonde = J.monde.h;
+    replacerObjetsJeu();
+    if (J.phase !== 'preparation') {
+      J.monde.w = Math.max(largeurMonde, J.monde.w);
+      J.monde.h = Math.max(hauteurMonde, J.monde.h);
+      physReveillerTout();
+    }
     if (L.extraites) physDimensionner(J.monde.w, J.monde.h);
   }
 
