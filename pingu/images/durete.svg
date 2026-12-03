@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170" width="260" height="170">
+  <rect width="260" height="170" fill="#fff"/>
+  <text x="130" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#6a7180" letter-spacing="1.5">DURETÉ DES MINES</text>
+  <g font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1f2430">
+    <g transform="translate(22 0)">
+      
+      <rect x="-12" y="60" width="24" height="70" rx="3" fill="#d7dade"/><text y="150">4H</text>
+    </g>
+    <g transform="translate(58 0)">
+      <rect x="-12" y="60" width="24" height="70" rx="3" fill="#bfc3c9"/><text y="150">2H</text>
+    </g>
+    <g transform="translate(94 0)">
+      <rect x="-12" y="60" width="24" height="70" rx="3" fill="#a3a8b0"/><text y="150">H</text>
+    </g>
+    <g transform="translate(130 0)">
+      <rect x="-12" y="60" width="24" height="70" rx="3" fill="#868c96"/><text y="150">HB</text>
+    </g>
+    <g transform="translate(166 0)">
+      <rect x="-12" y="60" width="24" height="70" rx="3" fill="#666c77"/><text y="150">B</text>
+    </g>
+    <g transform="translate(202 0)">
+      <rect x="-12" y="60" width="24" height="70" rx="3" fill="#464b55"/><text y="150">2B</text>
+    </g>
+    <g transform="translate(238 0)">
+      <rect x="-12" y="60" width="24" height="70" rx="3" fill="#24282f"/><text y="150">4B</text>
+    </g>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#6a7180">
+    <text x="10" y="48">dur, clair</text>
+    <text x="250" y="48" text-anchor="end">tendre, foncé</text>
+  </g>
+</svg>

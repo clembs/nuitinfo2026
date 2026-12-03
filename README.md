@@ -1,1 +1,173 @@
-jsp frr réflechis nan
+# Pingu — « Les lettres tombent »
+
+Un jeu qui se greffe sur une page d'article existante. Quand le pingouin Pingu touche le bouton
+« Commencer », les lettres de l'article tombent comme du sable. Le joueur les guide avec des traits
+de couleur, des éléments à pousser et des boutons, pour remplir chaque boîte avec des lettres de sa couleur.
+
+JavaScript pur, sans dépendance. Navigateurs récents, sur ordinateur (clavier).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `pingu-jeu.js` | le moteur du jeu (physique, pingouin, règles, interface) |
+| `pingu-jeu.css` | les styles du jeu, tous préfixés `pingu-` |
+| `pingu-niveaux.js` | les niveaux (données) : deux niveaux d'exemple |
+| `exemple.html` + `images/` | un article d'exemple prêt à jouer |
+
+Pour essayer : ouvrez `exemple.html` dans un navigateur, ou servez le dossier (`python3 -m http.server`).
+
+## Intégration en deux balises
+
+Dans le `<head>` de la page, sans rien modifier d'autre :
+
+```html
+<link rel="stylesheet" href="pingu-jeu.css">
+<script src="pingu-jeu.js" data-niveaux="pingu-niveaux.js" data-bouton=".bouton-commencer" defer></script>
+```
+
+Attributs de la balise `<script>` (tous facultatifs) :
+
+| Attribut | Rôle | Défaut |
+|---|---|---|
+| `data-niveaux` | fichier de niveaux, `.js` ou `.json`, chemin relatif à la page | aucun |
+| `data-bouton` | sélecteur CSS du bouton « commencer » | `.bouton-commencer` |
+| `data-niveau` | identifiant du niveau à lancer (aussi : `?pingu-niveau=…` dans l'URL) | le premier |
+| `data-touche-interaction` | touche d'interaction | `k` |
+| `data-mode-crayon` | `bascule` (J pose / J lève) ou `maintien` (crayon posé tant que J est enfoncé) | `bascule` |
+| `data-hud` | coin du tableau de bord : `bas-gauche`, `bas-droite`, `haut-gauche`, `haut-droite` | `bas-gauche` |
+| `data-auto` | `non` pour lancer le jeu soi-même avec `PinguJeu.lancer()` | lancement automatique |
+
+Un fichier `.json` ne se charge que si la page est servie en http(s). Un fichier `.js` marche aussi en local (`file://`).
+
+Pour aller plus loin, définissez `window.PinguJeuConfig = { … }` avant le script. Il surcharge
+l'objet `CONFIG` en tête de `pingu-jeu.js` : touches, palette, vitesse, physique, plafond de lettres, etc.
+
+## Classes à poser sur le site
+
+| Classe(s) | Effet |
+|---|---|
+| `tomber` | chaque lettre du texte de l'élément (et de ses enfants) devient un grain qui tombe |
+| `tomber--rouge` (ou `--bleu`…) | couleur des lettres de l'élément. Sans classe de couleur, la lettre est **neutre** : elle traverse tous les traits jusqu'à ce qu'on la repeigne |
+| `solide` | les lettres s'y posent et s'y empilent (bloc, citation, image…) |
+| `poussable` | Pingu pousse l'élément en marchant contre lui. L'élément reste où on le laisse et est solide pour les lettres |
+| `zone-peinture` + `zone-peinture--bleu` | les lettres qui traversent l'élément deviennent bleues. La zone ne bloque pas les lettres |
+| `bouton-peinture` + `bouton-peinture--bleu` | activé par Pingu, peint en bleu les lettres en jeu. Réglages possibles sur l'élément : `data-portee="toutes"` ou un sélecteur, `data-utilisations="1"`, `data-libelle="…"` |
+| `interactif` + `data-effet="nom"` | élément de gameplay. Son effet est décrit dans le niveau sous `effets.nom` |
+| `pingu-ignorer` ou `data-pingu-ignorer` | ce texte ne tombe jamais |
+
+Les éléments interactifs reconnus :
+
+- `<button>` : action ponctuelle, chaque activation bascule l'effet (ouvrir / fermer une trappe…) ;
+- `<input type="range">` : Pingu s'approche, appuie sur K, puis règle la valeur avec ← → (K pour finir) ;
+- `<details>` : s'ouvre ou se ferme, ce qui libère ou bloque un passage.
+
+Le texte des boutons, curseurs et éléments de jeu ne tombe pas. Pendant la partie, ces éléments ne
+réagissent pas à la souris : seul Pingu les active (option `sourisSurElements: true` pour l'autoriser).
+
+Couleurs disponibles par défaut : `rouge`, `bleu`, `vert`, `jaune`, `violet`, `orange`. Un niveau peut
+en ajouter (`couleurs: { rose: '#e83e8c' }`).
+
+## Commandes
+
+| Touche | Action |
+|---|---|
+| Z Q S D ou W A S D | déplacer Pingu (la page défile pour le suivre) |
+| J | poser / lever le crayon |
+| 1, 2, 3… ou C | choisir la couleur du crayon |
+| K | activer l'élément le plus proche |
+| ← → | régler un curseur (après K) |
+| R (deux fois) | recommencer le niveau : tout est replacé |
+| H | aide (met le jeu en pause) |
+| N | niveau suivant (après une victoire) |
+| Échap | fermer un panneau, terminer un réglage, passer l'animation |
+
+Les touches ne sont pas captées quand on tape dans un champ du site, ni avec Ctrl, Alt ou Cmd.
+
+## Règles
+
+- **Préparation.** Avant de toucher « Commencer », Pingu peut déjà tracer, pousser et activer des éléments.
+- **Traits.** Une lettre ne s'appuie que sur les traits de sa couleur. Chaque crayon a un nombre de
+  traits et une longueur d'encre limités par niveau ; le tableau de bord affiche ce qui reste.
+- **Remplissage d'une boîte.** La boîte est découpée en colonnes. Dans chaque colonne, on prend le haut
+  de la lettre la plus haute, et le niveau est la moyenne de ces hauteurs, en px depuis le fond.
+  Les lettres d'une autre couleur dans la boîte sont des intrus, tolérés jusqu'à `intrusMax`.
+- **Victoire.** Les lettres ne bougent plus (au plus 1 % d'entre elles dépassent 25 px/s pendant 2,5 s)
+  et chaque boîte a un niveau entre son minimum et son maximum. Pingu saute alors hors de la page, la
+  gravité change, il atterrit sur le bord inférieur de la fenêtre et entre dans un château.
+- **Défaite.** Les lettres ne bougent plus mais une boîte n'est pas au bon niveau : un bandeau propose de
+  recommencer. On peut aussi continuer, par exemple pour ouvrir une trappe. Le bandeau disparaît dès que
+  les lettres repartent.
+- **Étoiles.** 1 étoile pour la victoire, puis 2 et 3 selon les paliers du niveau (part de l'encre
+  utilisée et nombre de traits). Le meilleur score est gardé dans `localStorage`.
+
+## Format d'un niveau
+
+Voir `pingu-niveaux.js`, entièrement commenté. Résumé :
+
+```js
+(window.PinguNiveaux = window.PinguNiveaux || []).push({
+  id: 'mon-niveau', nom: 'Titre affiché',
+  depart: { ancre: '.bouton-commencer', fx: 0, fy: 0.5, dx: -60 },  // position de départ de Pingu
+  plafondLettres: 1000,                       // lettres physiques au maximum (performances)
+  couleursAleatoires: false,                  // ou { couleurs: ['rouge','bleu'], cible: 'racines' | 'enfants' | 'mots' }
+  elements: [{ selecteur: '.btn', classes: 'poussable', attributs: { 'data-effet': 'vent' } }], // classes posées par le niveau
+  crayons: { rouge: { traits: 3, longueur: 900 } },   // par couleur : nombre de traits, encre en px
+  boites: [{ id: 'b1', couleur: 'rouge', ancre: '#article', fx: 0, fy: 1, dx: -230, dy: 300,
+             largeur: 190, hauteur: 220, min: 60, max: 160, intrusMax: 10 }],  // min / max en px ou "40%"
+  solides: [{ id: 'trappe', apparence: 'trappe', ancre: '#article', fy: 1, largeur: '100%', hauteur: 14, actif: true }],
+  effets: {                                   // reliés aux éléments par data-effet
+    trappe: { action: 'basculer', cibles: ['trappe'] },   // aussi 'ouvrir', 'fermer'
+    vent:   { action: 'vent', min: -1500, max: 1500 },    // px/s² ; zone: '#selecteur' pour le limiter
+    lent:   { action: 'gravite', valeur: 0.4 }           // multiplicateur de gravité
+  },
+  boutonsPeinture: [{ selecteur: '#btn', portee: 'toutes', utilisations: 1 }],  // portée : 'toutes', sélecteur, '@id' ou zone
+  notation: { deuxEtoiles: { encreMax: 0.75, traitsMax: 3 }, troisEtoiles: { encreMax: 0.6, traitsMax: 2 } },
+  suivant: 'niveau-2'                         // proposé après la victoire
+});
+```
+
+**Positions.** `ancre` est un sélecteur CSS, ou `@id` d'un objet du niveau (une boîte, un solide).
+`fx` et `fy` désignent un point de l'ancre (0 = gauche ou haut, 1 = droite ou bas) ; `dx` et `dy`
+décalent ce point en px. `origine` indique quel point de l'objet s'y place : `[0, 0]` (coin haut-gauche,
+par défaut), `[0.5, 1]` (milieu du bas)… `largeur` et `hauteur` sont en px ou en `%` de l'ancre.
+Ancrer les objets sur des éléments de l'article garde le niveau juste si la mise en page change.
+
+**Cibles des effets.** Ce sont les `id` des solides du niveau, ou des sélecteurs d'éléments `.solide` du site.
+`basculer` : quand l'élément est activé (bouton enfoncé, `<details>` ouvert), les cibles passent à
+l'inverse de leur état initial.
+
+**Lettres « en jeu ».** Un bouton de peinture ne repeint pas les lettres déjà rangées dans une boîte,
+sauf avec `memeDansBoites: true`.
+
+## API JavaScript
+
+```js
+PinguJeu.lancer('crayon-2');   // lance un niveau (ou relance)
+PinguJeu.recommencer();
+PinguJeu.arreter();            // retire le jeu (le texte tombé ne revient qu'au rechargement)
+PinguJeu.etat();               // phase, niveaux des boîtes, encre… utile pour régler un niveau
+PinguJeu.ajouterNiveau({...});
+// Outils de conception, à taper dans la console :
+PinguJeu.outils.tracer('rouge', [[x1, y1], [x2, y2]]);  // trace un trait (coordonnées de la page)
+PinguJeu.outils.activer('#btn-partager');               // active un élément comme Pingu
+PinguJeu.outils.regler('#curseur-souffle', 6);
+PinguJeu.outils.commencer();                            // fait tomber les lettres
+```
+
+## Bon à savoir
+
+- **Mise en page.** Le texte qui tombe devient transparent mais garde sa place. La page ne bouge donc
+  pas pendant la chute. Si la fenêtre est redimensionnée pendant la chute, les lettres déjà tombées
+  ne suivent pas.
+- **`<details>`.** Un `<details>` qui s'ouvre peut décaler la page. Préférez un contenu affiché
+  par-dessus (`position: absolute`), comme dans l'exemple.
+- **Poussables.** Ils sont déplacés avec la propriété CSS `translate`, qui s'ajoute à un éventuel
+  `transform` du site. Un élément `inline` passe en `inline-block`. Un parent en `overflow: hidden`
+  coupera l'élément s'il sort de ce parent.
+- **Performances.** Environ 900 lettres tournent à 60 images/s sur un ordinateur récent. Le plafond
+  `plafondLettres` garde des lettres réparties dans tout le texte ; les autres s'évaporent.
+- **Isolation.** Le jeu ajoute un calque fixe (`.pingu-scene`) transparent aux clics, et une feuille
+  `#pingu-styles-couleurs` qui colore les textes `.tomber--<couleur>`. Toutes ses classes commencent
+  par `pingu-` et ne s'appliquent que pendant la partie. En cas d'erreur, le jeu s'arrête sans
+  casser la page et l'écrit dans la console.

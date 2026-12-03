@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le crayon à papier, une mine d'idées — Le Carnet des Inventions</title>
+
+  <!-- ===== Styles du site hôte (rien à voir avec le jeu) ===== -->
+  <style>
+    :root { --encre: #1f2430; --gris: #6a7180; --papier: #fbfaf7; --accent: #b4462f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 1200px; background: var(--papier); color: var(--encre);
+           font: 18px/1.65 Georgia, "Times New Roman", serif; }
+    a { color: var(--accent); }
+    button { font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+
+    .site-entete { display: flex; align-items: center; justify-content: space-between;
+                   padding: 18px 48px; border-bottom: 1px solid #e6e1d8; background: #fff; }
+    .logo { font: 700 22px/1 Georgia, serif; color: var(--encre); text-decoration: none; letter-spacing: .01em; }
+    .logo em { color: var(--accent); }
+    .site-entete nav { display: flex; gap: 8px; }
+    .site-entete nav button { padding: 9px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--encre); }
+    .site-entete nav button:hover { background: #f1ede5; }
+    .site-entete nav .btn-abonner { background: var(--encre); color: #fff; }
+
+    .page { display: grid; grid-template-columns: 200px 600px 270px; gap: 0 44px;
+            width: 1158px; margin: 40px auto 0; align-items: start; }
+
+    .sommaire { font: 14px/1.5 system-ui, sans-serif; color: var(--gris); padding-top: 120px; }
+    .sommaire h2 { font: 700 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+    .sommaire ol { padding-left: 18px; }
+
+    .rubrique { margin: 0; font: 700 12px/1 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 10px 0 14px; font: 700 40px/1.12 Georgia, serif; letter-spacing: -.01em; }
+    .chapo { margin: 0 0 8px; font-size: 20px; color: #3b4150; }
+    .signature { margin: 0 0 28px; font: 13px/1.4 system-ui, sans-serif; color: var(--gris); }
+    .article h2 { margin: 30px 0 8px; font: 700 23px/1.2 Georgia, serif; }
+    .article p { margin: 0 0 14px; }
+
+    .figure-flottante { float: right; width: 230px; margin: 0 0 12px 22px; }
+    figure { margin: 0; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+    figcaption { margin-top: 6px; font: 13px/1.4 system-ui, sans-serif; color: var(--gris); }
+
+    .citation { clear: both; width: 56%; margin: 26px auto; padding: 16px 20px; border-left: 4px solid var(--accent);
+                background: #f3eee5; font-style: italic; font-size: 19px; border-radius: 0 10px 10px 0; }
+    .citation cite { display: block; margin-top: 6px; font: normal 13px system-ui, sans-serif; color: var(--gris); }
+
+    mark { background: #ffe9a8; padding: 0 2px; border-radius: 3px; }
+    .figure-zone { float: right; width: 260px; margin: 6px 0 12px 22px; }
+
+    .outils { padding-top: 110px; display: flex; flex-direction: column; gap: 18px; }
+    .carte { padding: 16px 16px 14px; background: #fff; border: 1px solid #e6e1d8; border-radius: 12px;
+             font: 14px/1.5 system-ui, sans-serif; }
+    .carte__titre { margin: 0 0 8px; font: 700 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+    .carte p { margin: 0 0 12px; }
+    .bouton-commencer { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #1f9d55; color: #fff; font-size: 16px; }
+    .outils-liste { display: flex; flex-wrap: wrap; gap: 14px 10px; align-items: center; }
+    .outils-liste button { padding: 9px 12px; border: 1px solid #d9d3c7; border-radius: 8px; background: #fff; color: var(--encre); }
+    .btn-surligner { border-color: #a9c1f2 !important; background: #eef3ff !important; }
+    .reglage { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 0; }
+    .reglage input { flex: 1; }
+    .savoir { position: relative; width: 100%; }
+    .savoir summary { cursor: pointer; padding: 8px 10px; border-radius: 8px; background: #f3eee5; font-weight: 600; }
+    /* Le contenu s'affiche par-dessus la page : ouvrir le menu ne décale pas la mise en page. */
+    .savoir__contenu { position: absolute; z-index: 2; left: 0; right: 0; top: 100%; margin-top: 6px; padding: 12px;
+                       background: #fff; border: 1px solid #e6e1d8; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+
+    .reactions { width: 1158px; margin: 30px auto 0; padding: 26px 0 0; min-height: 760px; border-top: 1px solid #e6e1d8;
+                 font: 15px/1.5 system-ui, sans-serif; color: var(--gris); }
+    .reactions h2 { margin: 0 0 6px; font: 700 20px/1.2 Georgia, serif; color: var(--encre); }
+    .site-pied { padding: 26px 48px; background: #1f2430; color: #c9ccd3; font: 13px/1.5 system-ui, sans-serif; }
+    .site-pied a { color: #fff; }
+  </style>
+
+  <!-- ===== Jeu Pingu : une feuille de style + un script, rien d'autre ===== -->
+  <link rel="stylesheet" href="pingu-jeu.css">
+  <script src="pingu-jeu.js" data-niveaux="pingu-niveaux.js" data-bouton=".bouton-commencer" data-hud="haut-gauche" defer></script>
+</head>
+<body>
+
+  <header class="site-entete">
+    <a class="logo" href="#">Le Carnet <em>des</em> Inventions</a>
+    <nav>
+      <button type="button">Accueil</button>
+      <button type="button">Inventions</button>
+      <button type="button">Inventeurs</button>
+      <button type="button" class="btn-abonner">S'abonner</button>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="sommaire">
+      <h2>Sommaire</h2>
+      <ol>
+        <li>Une mine venue d'Angleterre</li>
+        <li>L'idée de Conté</li>
+        <li>Habiller la mine</li>
+        <li>Du dur au tendre</li>
+      </ol>
+    </aside>
+
+    <article id="article" class="article">
+      <p class="rubrique">Histoire des objets</p>
+      <h1>Le crayon à papier, une mine d'idées</h1>
+      <p class="chapo">Il tient dans la main, ne coule pas et s'efface d'un coup de gomme. Derrière cet objet banal se cache une histoire de bergers, de guerre et de chimie.</p>
+      <p class="signature">Par la rédaction · 5 min de lecture</p>
+
+      <!-- Classe « poussable » : Pingu peut déplacer cette figure. -->
+      <figure id="fig-crayon" class="figure-flottante poussable">
+        <img src="images/crayon.svg" alt="Un crayon à papier taillé, avec sa gomme" width="230" height="150">
+        <figcaption>Le crayon hexagonal ne roule pas.</figcaption>
+      </figure>
+
+      <h2>Une mine venue d'Angleterre</h2>
+      <!-- Classe « tomber » + couleur : chaque lettre tombera, en rouge. -->
+      <p id="p-mine" class="tomber tomber--rouge">Vers le milieu du XVI<sup>e</sup> siècle, on découvre dans la vallée de Borrowdale, en Angleterre, un gisement de graphite d'une pureté exceptionnelle. On le prend pour du plomb : il laisse une trace grise et brillante, et l'expression « mine de plomb » nous est restée. Taillé en baguettes et enveloppé de ficelle, il sert d'abord à marquer les moutons, puis gagne les ateliers des dessinateurs.</p>
+
+      <h2>L'idée de Conté</h2>
+      <p id="p-conte" class="tomber tomber--bleu">À la fin du XVIII<sup>e</sup> siècle, la France en guerre ne reçoit plus le graphite anglais. Nicolas-Jacques Conté trouve la parade en 1795 : il broie un graphite ordinaire, le mélange à de l'argile, façonne des baguettes et les cuit au four. En dosant l'argile, il règle la dureté de la mine. Le procédé est si efficace qu'on l'utilise encore aujourd'hui.</p>
+
+      <!-- Classe « solide » : les lettres s'y posent comme sur une étagère. -->
+      <blockquote id="citation" class="citation solide">
+        « L'encre la plus pâle vaut mieux que la meilleure mémoire. »
+        <cite>Proverbe</cite>
+      </blockquote>
+
+      <!-- Classe « zone-peinture--bleu » : les lettres qui traversent la figure deviennent bleues. -->
+      <figure id="fig-durete" class="figure-zone zone-peinture zone-peinture--bleu">
+        <img src="images/durete.svg" alt="Échelle de dureté des mines, de 4H à 4B" width="260" height="170">
+        <figcaption>De la mine dure (H) à la mine tendre (B).</figcaption>
+      </figure>
+
+      <h2>Habiller la mine</h2>
+      <!-- Sans classe de couleur : lettres « neutres », qui traversent tous les traits.
+           Le <mark> est une zone de repeinture rouge. -->
+      <p id="p-habiller" class="tomber">Reste à protéger cette mine fragile. On la glisse entre deux demi-baguettes de bois tendre, souvent du cèdre, que l'on colle puis que l'on taille en six pans pour que le crayon ne roule pas. <mark class="zone-peinture zone-peinture--rouge">En 1858, l'Américain Hymen Lipman fait breveter un crayon muni d'une gomme</mark> : l'outil qui écrit sait désormais effacer.</p>
+
+      <h2>Du dur au tendre</h2>
+      <p>La lettre H, pour « hard », désigne une mine dure qui trace un trait fin et clair ; la lettre B, pour « black », une mine tendre et foncée. Entre les deux, le HB reste le compagnon des écoliers. Plus la pâte contient d'argile, plus la mine est dure.</p>
+    </article>
+
+    <aside class="outils">
+      <div class="carte">
+        <p class="carte__titre">Mode jeu</p>
+        <p>Pingu veut ranger les lettres de cet article. Déplace-le avec <b>Z Q S D</b>, prépare le terrain, puis fais-lui toucher ce bouton.</p>
+        <!-- Le bouton « commencer » (sélecteur donné par data-bouton sur la balise script). -->
+        <button type="button" class="bouton-commencer">▶ Commencer</button>
+      </div>
+
+      <div class="carte">
+        <p class="carte__titre">Outils de lecture</p>
+        <div class="outils-liste">
+          <!-- Éléments interactifs : leur effet est décrit dans le niveau (data-effet). -->
+          <button type="button" id="btn-partager" class="interactif" data-effet="trappe">Partager</button>
+          <!-- Bouton de peinture : repeint en bleu les lettres de sa portée. -->
+          <button type="button" id="btn-surligner" class="btn-surligner bouton-peinture bouton-peinture--bleu">Surligner</button>
+          <!-- Poussable : un simple bouton qu'on peut déplacer. -->
+          <button type="button" id="btn-aime" class="poussable">♥ J'aime</button>
+          <label class="reglage">Souffle
+            <input id="curseur-souffle" class="interactif" data-effet="vent" type="range" min="-10" max="10" step="1" value="0">
+          </label>
+          <details id="savoir" class="savoir interactif" data-effet="passage">
+            <summary>Le saviez-vous ?</summary>
+            <div class="savoir__contenu">Une mine HB peut tracer une ligne de plusieurs dizaines de kilomètres avant d'être usée.</div>
+          </details>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="reactions">
+    <h2>Réactions</h2>
+    <p>Aucun commentaire pour l'instant. Soyez le premier à réagir.</p>
+  </section>
+
+  <footer class="site-pied">
+    Le Carnet des Inventions — site d'exemple pour le jeu Pingu. <a href="#">Mentions légales</a> · <a href="#">Contact</a>
+  </footer>
+</body>
+</html>
