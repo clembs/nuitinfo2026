@@ -10,12 +10,16 @@ JavaScript pur, sans dépendance. Navigateurs récents, sur ordinateur (clavier)
 
 | Fichier | Rôle |
 |---|---|
-| `pingu-jeu.js` | le moteur du jeu (physique, pingouin, règles, interface) |
+| `pingu-jeu.js` | le moteur autonome généré, prêt à intégrer à une page |
+| `build.js` | assemble les sources avec `node pingu/build.js` |
+| `src/` | sources du moteur, séparées par responsabilité |
 | `pingu-jeu.css` | les styles du jeu, tous préfixés `pingu-` |
 | `pingu-niveaux.js` | les niveaux (données) : deux niveaux d'exemple |
 | `exemple.html` + `images/` | un article d'exemple prêt à jouer |
 
-Pour essayer : ouvrez `exemple.html` dans un navigateur, ou servez le dossier (`python3 -m http.server`).
+Le bundle `pingu-jeu.js` est généré et ignoré par Git. Avant d'essayer le jeu, générez-le depuis
+la racine du dépôt avec `node pingu/build.js`, puis ouvrez `pingu/exemple.html` ou servez le dossier
+(`python3 -m http.server`).
 
 ## Intégration en deux balises
 
@@ -42,6 +46,19 @@ Un fichier `.json` ne se charge que si la page est servie en http(s). Un fichier
 
 Pour aller plus loin, définissez `window.PinguJeuConfig = { … }` avant le script. Il surcharge
 l'objet `CONFIG` en tête de `pingu-jeu.js` : touches, palette, vitesse, physique, plafond de lettres, etc.
+
+## Modifier le moteur
+
+Le fichier intégré `pingu-jeu.js` est généré : ne le modifiez pas directement. Les sources sont
+dans `src/`, regroupées ainsi : configuration et utilitaires, physique, lettres et niveaux,
+effets et pingouin, rendu et interface, règles et victoire, commandes et cycle de vie.
+Après une modification, reconstruisez le fichier autonome depuis la racine du dépôt :
+
+```sh
+node pingu/build.js
+```
+
+Le script ne nécessite aucune dépendance. Il conserve l'intégration en une seule balise `<script>`.
 
 ## Classes à poser sur le site
 
