@@ -9,9 +9,9 @@ comment démarrer le projet ?
 
 ## Poumon-Filtre urbain (défi Ctrl+Alt+Lab)
 
-La vignette 3D en haut à droite de chaque page vient du paquet `poumon-filtre-urbain` (fichier `vendor/poumon-filtre-urbain-1.0.1.tgz`, installé par `npm install`). Un clic ouvre l'expérience 3D sur `/poumon-filtre`, dont le bouton « ← Site du musée » ramène à la page d'origine.
+La vignette 3D en haut à droite de chaque page vient du paquet npm [`poumon-filtre-urbain`](https://www.npmjs.com/package/poumon-filtre-urbain), installé par `npm install`. Un clic ouvre l'expérience 3D sur `/poumon-filtre`, dont le bouton « ← Site du musée » ramène à la page d'origine.
 
 - vignette : `src/routes/+layout.svelte` (`monterVignette`)
 - expérience : `src/routes/poumon-filtre/+server.ts` (sert le HTML du paquet)
 
-Mettre à jour : remplacer le `.tgz` dans `vendor/` par la nouvelle version, puis `npm install -D ./vendor/poumon-filtre-urbain-<version>.tgz`.
+Mettre à jour : `npm install -D poumon-filtre-urbain@latest` (puis `bun install`).

@@ -17,7 +17,7 @@
         "eslint-plugin-svelte": "^3.24.1",
         "globals": "^17.14.0",
         "mysql2": "^3.24.6",
-        "poumon-filtre-urbain": "file:vendor/poumon-filtre-urbain-1.0.1.tgz",
+        "poumon-filtre-urbain": "^1.0.1",
         "prettier": "^3.10.1",
         "prettier-plugin-svelte": "^4.1.1",
         "sass": "^1.108.2",
@@ -382,7 +382,7 @@
 
     "postcss-selector-parser": ["postcss-selector-parser@7.2.1", "", { "dependencies": { "util-deprecate": "^1.0.2" } }, "sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ=="],
 
-    "poumon-filtre-urbain": ["poumon-filtre-urbain@vendor/poumon-filtre-urbain-1.0.1.tgz", { "bin": { "poumon-filtre-urbain": "bin/copier.js" } }, "sha512-bxc6kYMJVuPQoyh8Lw6PijwliHlMlqGW7YQHJvFPAroXdu4ocAVI6ts8hPEfxgyUb4MEaYbceJ7Ae4rzMD8keA=="],
+    "poumon-filtre-urbain": ["poumon-filtre-urbain@1.0.1", "", { "bin": { "poumon-filtre-urbain": "bin/copier.js" } }, "sha512-bxc6kYMJVuPQoyh8Lw6PijwliHlMlqGW7YQHJvFPAroXdu4ocAVI6ts8hPEfxgyUb4MEaYbceJ7Ae4rzMD8keA=="],
 
     "prelude-ls": ["prelude-ls@1.2.1", "", {}, "sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g=="],
 
