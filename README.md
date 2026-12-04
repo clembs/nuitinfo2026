@@ -48,6 +48,8 @@ Pour aller plus loin, définissez `window.PinguJeuConfig = { … }` avant le scr
 l'objet `CONFIG` en tête de `pingu-jeu.js` : touches, palette, vitesse, physique, plafond de lettres, etc.
 Un niveau peut aussi définir `limiteChute: '#zone-jeu'` pour retirer les lettres qui sortent par le bas
 de cette zone et terminer le bilan sans attendre qu'elles atteignent le bas de toute la page.
+La configuration `interactionsPingu: false` désactive le démarrage par contact et l'activation des éléments
+interactifs par Pingu, tout en laissant le site libre de les gérer au clic.
 
 ## Modifier le moteur
 

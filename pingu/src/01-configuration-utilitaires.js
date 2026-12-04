@@ -15,6 +15,8 @@
     auto: true,
     // Afficher l'aide la première fois (mémorisé dans localStorage).
     aideAuDemarrage: true,
+    // Autoriser Pingu à démarrer le niveau par contact et à activer les éléments de jeu.
+    interactionsPingu: true,
     // Coin du tableau de bord : 'bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'.
     positionHud: 'bas-gauche',
 
