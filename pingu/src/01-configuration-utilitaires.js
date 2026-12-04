@@ -56,10 +56,10 @@
       gravite: 1500,            // px/s²
       sousPas: 3,               // sous-pas par image (stabilité)
       iterations: 2,            // passes de résolution des contacts par sous-pas
-      frottementSol: 0.45,      // frottement de Coulomb contre murs, boîtes, solides
-      frottementTrait: 0.12,    // contre les traits : faible, les lettres glissent
-      frottementLettres: 0.35,  // entre lettres : donne des tas « de sable »
-      amortissement: 0.9995,    // freinage de l'air (par sous-pas)
+      frottementSol: 0.01,      // faible frottement : les lettres glissent sur les surfaces
+      frottementTrait: 0,       // pas de frottement contre les traits
+      frottementLettres: 0.01,  // les lettres se déplacent plus librement en tas
+      amortissement: 0.9999,    // faible freinage de l'air (par sous-pas)
       vitesseMax: 720,          // px/s : borne qui empêche de traverser les traits fins
       vitesseSeparation: 40,    // px/s : vitesse max créée en séparant deux corps (évite les « explosions »)
       seuilSommeil: 16,         // px/s : en dessous, une lettre finit par s'endormir (figée)
