@@ -23,9 +23,6 @@
 
 <h1 class="tomber tomber--rouge">Toutes les inventions</h1>
 
-<div id="bac-vert" class="recipient vert"></div>
-<div id="bac-rouge" class="recipient rouge"></div>
-
 {#each data.groupes as { annee, inventions } (annee)}
 	<section aria-labelledby="annee-{annee}">
 		<h2 id="annee-{annee}">
