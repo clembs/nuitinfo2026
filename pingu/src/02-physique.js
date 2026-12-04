@@ -3,7 +3,7 @@
      ==== 3. MOTEUR PHYSIQUE DES LETTRES
      Chaque lettre est un disque. Intégration de Verlet + projection des
      contacts (méthode « position-based »), en plusieurs sous-pas.
-     - lettres ↔ lettres : grille spatiale (tri par comptage) ;
+     - lettres ↔ lettres de même couleur : grille spatiale (tri par comptage) ;
      - lettres ↔ décor : rectangles (boîtes, solides, poussables, trappes)
        et segments (traits, filtrés par couleur, rangés dans une grille) ;
      - frottement de Coulomb : glissement freiné au plus de μ × pénétration ;
@@ -93,7 +93,7 @@
           var c = yy * gnx + xx, fin = deb[c + 1];
           for (var k = deb[c]; k < fin; k++) {
             var j = it[k];
-            if (j <= i) continue;
+            if (j <= i || P.coul[i] !== P.coul[j]) continue;
             var di = dort[i], dj = dort[j];
             if (di && dj) continue;
             var dx = x[j] - x[i], dy = y[j] - y[i], rr = r[i] + r[j], d2 = dx * dx + dy * dy, lim = rr + 1.5;

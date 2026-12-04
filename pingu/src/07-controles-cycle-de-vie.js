@@ -163,6 +163,9 @@
       ecouter(window, 'blur', function () { J.touches = {}; if (CONFIG.modeCrayon === 'maintien' && N) leverCrayon(); });
       ecouter(window, 'resize', surRedimensionnement);
       ['click', 'mousedown', 'pointerdown'].forEach(function (t) { ecouter(document, t, surSourisElement, true); });
+      ecouter(document, 'click', function (e) {
+        if (e.detail && J.boutonCommencer && (e.target === J.boutonCommencer || J.boutonCommencer.contains(e.target))) demarrerPartie();
+      }, true);
     }
     if (!J.raf) { J.tPrec = 0; J.raf = requestAnimationFrame(boucle); }
     if (CONFIG.aideAuDemarrage && !stockageLire('aide-vue')) { stockageEcrire('aide-vue', true); basculerAide(); }
@@ -405,7 +408,16 @@
   /** Lit la configuration et charge le niveau initial lorsque la page est prête. */
   function init() {
     lireAttributs();
-    chargerNiveaux(function () { if (CONFIG.auto) lancer(CONFIG.niveau); });
+    chargerNiveaux(function () {
+      var aucunNiveauDeclare = !CONFIG.niveau && !listeNiveaux().length;
+      if (CONFIG.niveau === 'auto' || (aucunNiveauDeclare && $$('.recipient').length)) {
+        var def = creerNiveauArticleAutomatique();
+        if (!def) return;
+        listeNiveaux().push(def);
+        CONFIG.niveau = def.id;
+      }
+      if (CONFIG.auto) lancer(CONFIG.niveau);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

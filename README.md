@@ -1,8 +1,8 @@
 # Pingu — « Les lettres tombent »
 
-Un jeu qui se greffe sur une page d'article existante. Quand le pingouin Pingu touche le bouton
-« Commencer », les lettres de l'article tombent comme du sable. Le joueur les guide avec des traits
-de couleur, des éléments à pousser et des boutons, pour remplir chaque boîte avec des lettres de sa couleur.
+Un jeu qui se greffe sur une page d'article existante. Au clic sur le bouton « Commencer », les lettres de
+l'article tombent comme du sable. Le joueur les guide avec des traits de couleur, des éléments à pousser
+et des boutons, pour remplir chaque boîte avec des lettres de sa couleur.
 
 JavaScript pur, sans dépendance. Navigateurs récents, sur ordinateur (clavier).
 
@@ -16,6 +16,7 @@ JavaScript pur, sans dépendance. Navigateurs récents, sur ordinateur (clavier)
 | `pingu-jeu.css` | les styles du jeu, tous préfixés `pingu-` |
 | `pingu-niveaux.js` | les niveaux (données) : deux niveaux d'exemple |
 | `exemple.html` + `images/` | un article d'exemple prêt à jouer |
+| `article-avant.html` / `article-apres.html` | le même article, avant et après conversion automatique |
 
 Le bundle `pingu-jeu.js` est généré et ignoré par Git. Avant d'essayer le jeu, générez-le depuis
 la racine du dépôt avec `node pingu/build.js`, puis ouvrez `pingu/exemple.html` ou servez le dossier
@@ -35,8 +36,8 @@ Attributs de la balise `<script>` (tous facultatifs) :
 | Attribut | Rôle | Défaut |
 |---|---|---|
 | `data-niveaux` | fichier de niveaux, `.js` ou `.json`, chemin relatif à la page | aucun |
-| `data-bouton` | sélecteur CSS du bouton « commencer » | `.bouton-commencer` |
-| `data-niveau` | identifiant du niveau à lancer (aussi : `?pingu-niveau=…` dans l'URL) | le premier |
+| `data-bouton` | sélecteur CSS d'un bouton « commencer » existant | `.bouton-commencer` |
+| `data-niveau` | identifiant du niveau à lancer, ou `auto` pour créer un niveau simple depuis les récipients HTML (aussi : `?pingu-niveau=…` dans l'URL) | premier niveau déclaré, sinon auto si des récipients existent |
 | `data-touche-interaction` | touche d'interaction | `k` |
 | `data-mode-crayon` | `bascule` (J pose / J lève) ou `maintien` (crayon posé tant que J est enfoncé) | `bascule` |
 | `data-hud` | coin du tableau de bord : `bas-gauche`, `bas-droite`, `haut-gauche`, `haut-droite` | `bas-gauche` |
@@ -48,8 +49,9 @@ Pour aller plus loin, définissez `window.PinguJeuConfig = { … }` avant le scr
 l'objet `CONFIG` en tête de `pingu-jeu.js` : touches, palette, vitesse, physique, plafond de lettres, etc.
 Un niveau peut aussi définir `limiteChute: '#zone-jeu'` pour retirer les lettres qui sortent par le bas
 de cette zone et terminer le bilan sans attendre qu'elles atteignent le bas de toute la page.
-La configuration `interactionsPingu: false` désactive le démarrage par contact et l'activation des éléments
-interactifs par Pingu, tout en laissant le site libre de les gérer au clic.
+La configuration `interactionsPingu: false` désactive l'activation des éléments interactifs par Pingu,
+tout en laissant le site libre de les gérer au clic. Le bouton « Commencer » est toujours déclenché par
+un clic souris, jamais par contact avec Pingu.
 
 Ajoutez la classe `trappe` à un élément HTML qui possède un `id` pour créer automatiquement une trappe
 de la même largeur juste au-dessus. Son identifiant de jeu est `trappe-<id-de-l-élément>` et il est
@@ -75,6 +77,32 @@ lorsque le récipient atteint son objectif de remplissage. L'expression doit êt
 sans argument. La fonction peut ouvrir une trappe avec `PinguJeu.outils.ouvrirTrappe(id)` ou la fermer
 avec `PinguJeu.outils.fermerTrappe(id)` ; ces méthodes acceptent l'identifiant de trappe, avec ou
 sans `@`.
+
+### Convertir un article sans fichier de niveau
+
+Ajoutez les classes de couleur aux textes et aux récipients, puis les deux ressources du moteur. Si aucun
+niveau n'est déclaré, Pingu déduit un niveau simple des récipients. Chaque récipient doit avoir un `id`
+unique et une seule classe couleur. Le moteur génère aussi le bouton « Commencer » s'il n'en trouve pas :
+il reste fixé en bas à droite et démarre uniquement au clic. Les crayons (3 traits, 700 px d'encre) et les
+paliers de 2/3 étoiles sont créés automatiquement. Les seuils restent réglables avec `data-min`,
+`data-max` et `data-intrus-max`.
+La feuille commune donne aussi une taille et un style visuel par défaut aux récipients, ainsi que le
+style fixe du bouton. Le site peut les personnaliser dans sa propre feuille CSS si nécessaire.
+
+```html
+<link rel="stylesheet" href="pingu-jeu.css">
+<script src="pingu-jeu.js" defer></script>
+
+<p class="tomber tomber--vert">Le texte vert tombe lettre par lettre.</p>
+<p class="tomber tomber--orange">Le texte orange forme un deuxième tas.</p>
+<div id="bac-vert" class="recipient vert"></div>
+<div id="bac-orange" class="recipient orange"></div>
+```
+
+Le dossier contient [l'article avant conversion](./pingu/article-avant.html) et [l'article jouable après
+conversion](./pingu/article-apres.html). Ce mode automatique est volontairement limité aux crayons,
+récipients et étoiles par défaut ; pour des règles, effets ou dispositions personnalisés, utilisez un
+niveau explicite comme ceux de `pingu-niveaux.js`.
 
 ## Modifier le moteur
 
@@ -108,8 +136,10 @@ Les éléments interactifs reconnus :
 - `<input type="range">` : Pingu s'approche, appuie sur K, puis règle la valeur avec ← → (K pour finir) ;
 - `<details>` : s'ouvre ou se ferme, ce qui libère ou bloque un passage.
 
-Le texte des boutons, curseurs et éléments de jeu ne tombe pas. Pendant la partie, ces éléments ne
-réagissent pas à la souris : seul Pingu les active (option `sourisSurElements: true` pour l'autoriser).
+Le texte des boutons, curseurs et éléments de jeu ne tombe pas. Le bouton configuré pour commencer,
+qu'il soit fourni par le site ou généré, est fixé en bas à droite et démarre la partie au clic de la souris ;
+Pingu ne peut pas le déclencher en le touchant. Pendant la partie, les autres éléments ne réagissent pas à
+la souris : seul Pingu les active (option `sourisSurElements: true` pour l'autoriser).
 
 Couleurs disponibles par défaut : `rouge`, `bleu`, `vert`, `jaune`, `violet`, `orange`. Un niveau peut
 en ajouter (`couleurs: { rose: '#e83e8c' }`).
@@ -132,8 +162,9 @@ Les touches ne sont pas captées quand on tape dans un champ du site, ni avec Ct
 
 ## Règles
 
-- **Préparation.** Avant de toucher « Commencer », Pingu peut déjà tracer, pousser et activer des éléments.
-- **Traits.** Une lettre ne s'appuie que sur les traits de sa couleur. Chaque crayon a un nombre de
+- **Préparation.** Avant de cliquer sur « Commencer », on peut déjà tracer, pousser et activer des éléments.
+- **Couleurs et traits.** Les lettres de couleurs différentes se traversent ; celles de même couleur
+  se poussent. Une lettre ne s'appuie que sur les traits de sa couleur. Chaque crayon a un nombre de
   traits et une longueur d'encre limités par niveau ; le tableau de bord affiche ce qui reste.
 - **Remplissage d'une boîte.** La boîte est découpée en colonnes. Dans chaque colonne, on prend le haut
   de la lettre la plus haute, et le niveau est la moyenne de ces hauteurs, en px depuis le fond.

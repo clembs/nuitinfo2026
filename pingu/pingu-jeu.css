@@ -375,6 +375,34 @@
 .pingu-epuise { opacity: 0.45 !important; filter: grayscale(1); }
 .pingu-inactif { opacity: 0.3 !important; }
 
+/* Recipient elements are also the anchors for their physical boxes. */
+.pingu-recipient {
+  display: inline-block;
+  box-sizing: border-box;
+  position: relative;
+  vertical-align: bottom;
+  width: min(220px, calc(50vw - 32px));
+  min-width: 120px;
+  height: 160px;
+  margin: 16px;
+  border: 8px solid var(--pingu-recipient-couleur, currentColor);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.pingu-commencer {
+  position: fixed !important; top: auto !important; left: auto !important;
+  right: 20px !important; bottom: 20px !important; z-index: 2147483001 !important;
+  box-sizing: border-box !important; margin: 0 !important;
+  padding: 12px 18px !important; border: 0 !important; border-radius: 10px !important;
+  background: #1d2433 !important; color: #fff !important;
+  box-shadow: 0 8px 24px rgba(20, 30, 50, 0.3) !important;
+  font: 700 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  cursor: pointer !important; pointer-events: auto !important;
+}
+.pingu-commencer:hover { background: #303b50 !important; }
+html:not(.pingu-phase-preparation) .pingu-commencer { display: none !important; }
+
 html.pingu-phase-preparation .pingu-commencer {
   outline: 3px solid #1f9d55 !important;
   outline-offset: 4px !important;

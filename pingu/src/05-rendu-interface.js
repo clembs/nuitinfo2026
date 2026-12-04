@@ -343,7 +343,7 @@
     J.hudSale = false;
     var c;
     if (J.reglage) c = '← → pour régler ce curseur, ' + toucheAffichee('interaction') + ' pour terminer.';
-    else if (J.phase === 'preparation') c = 'Prépare le terrain (traits, éléments à pousser…), puis fais toucher le bouton « Commencer » à Pingu.';
+    else if (J.phase === 'preparation') c = 'Prépare le terrain, puis clique sur « Commencer » pour lancer la partie.';
     else if (J.phase === 'chute') c = 'Guide les lettres vers les boîtes de leur couleur, entre les lignes min et max.';
     else c = 'Niveau terminé. ' + toucheAffichee('recommencer') + ' pour rejouer.';
     if (UI.consigne.textContent !== c) UI.consigne.textContent = c;
@@ -429,7 +429,7 @@
     ouvrirPanneau('aide',
       '<div class="pingu-carte">' +
       '<h2>Comment jouer</h2>' +
-      '<p>Quand Pingu touche le bouton <b>Commencer</b>, les lettres de l\'article tombent comme du sable. ' +
+      '<p>Clique sur le bouton <b>Commencer</b> pour faire tomber les lettres de l\'article comme du sable. ' +
       'Remplis chaque boîte avec des lettres de <b>sa couleur</b>, jusqu\'à un niveau compris entre ses lignes <i>min</i> et <i>max</i>.</p>' +
       '<table class="pingu-touches">' +
       lg(['Z', 'Q', 'S', 'D'], 'Se déplacer (ou W A S D)') +

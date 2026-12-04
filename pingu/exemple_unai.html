@@ -138,6 +138,10 @@
         rouge: { traits: 3, longueur: 700 },
         bleu: { traits: 3, longueur: 700 }
       },
+      notation: {
+        deuxEtoiles: { encreMax: 0.75, traitsMax: 3 },
+        troisEtoiles: { encreMax: 0.6, traitsMax: 2 }
+      },
       effets: {
         trappe: { action: 'basculer', cibles: '@trappe-recipient-bleu', libelle: 'Ouvrir / fermer la trappe' },
         vent: { action: 'vent', min: -900, max: 900, libelle: 'Vent' },
@@ -176,9 +180,6 @@
   </section>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      document.querySelector('.bouton-commencer').addEventListener('click', function () {
-        if (window.PinguJeu) window.PinguJeu.outils.commencer();
-      });
       ['#btn-trappe', '#btn-surligner'].forEach(function (selecteur) {
         document.querySelector(selecteur).addEventListener('click', function () {
           if (window.PinguJeu) window.PinguJeu.outils.activer(selecteur);

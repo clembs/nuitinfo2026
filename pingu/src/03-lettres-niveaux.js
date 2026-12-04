@@ -14,7 +14,7 @@
   };
 
   function selecteurIgnorer() {
-    var parts = [CONFIG.lettres.ignorer, '.interactif', '.bouton-peinture', '.poussable', '.pingu-scene'];
+    var parts = [CONFIG.lettres.ignorer, '.interactif', '.bouton-peinture', '.poussable', '.pingu-scene', '.pingu-commencer'];
     if (CONFIG.boutonCommencer) parts.push(CONFIG.boutonCommencer);
     var sel = parts.filter(Boolean).join(', ');
     try { document.querySelector(sel); return sel; }
@@ -210,6 +210,40 @@
       avert('niveau « ' + id + ' » introuvable, premier niveau utilisé');
     }
     return l[0] || null;
+  }
+
+  function creerNiveauArticleAutomatique() {
+    var recipients = $$('.recipient').filter(function (el) { return !el.closest('.pingu-scene'); });
+    if (!recipients.length) {
+      avert('niveau automatique impossible : ajoutez au moins un élément .recipient');
+      return null;
+    }
+
+    var couleurs = [], ids = Object.create(null);
+    $$('[id]').forEach(function (el) { ids[el.id] = (ids[el.id] || 0) + 1; });
+    for (var i = 0; i < recipients.length; i++) {
+      var el = recipients[i], id = el.id;
+      var noms = Array.prototype.filter.call(el.classList, function (nom) {
+        return Object.prototype.hasOwnProperty.call(CONFIG.couleurs, nom);
+      });
+      if (!id || ids[id] !== 1 || noms.length !== 1) {
+        avert('niveau automatique invalide : chaque .recipient doit avoir un id unique et une seule classe de couleur');
+        return null;
+      }
+      if (couleurs.indexOf(noms[0]) < 0) couleurs.push(noms[0]);
+    }
+
+    var crayons = {};
+    couleurs.forEach(function (couleur) { crayons[couleur] = { traits: 3, longueur: 700 }; });
+    return {
+      id: 'article-automatique',
+      nom: document.title || 'Article',
+      crayons: crayons,
+      notation: {
+        deuxEtoiles: { encreMax: 0.75, traitsMax: 3 },
+        troisEtoiles: { encreMax: 0.6, traitsMax: 2 }
+      }
+    };
   }
 
   // Ajoute une classe à un élément du site, en notant comment l'enlever.
@@ -426,6 +460,14 @@
       var couleur = couleurs[0], avecTrappe = el.classList.contains('trappe');
       var onfull = el.getAttribute('onfull'), callback = onfull && onfull.match(/^\s*([A-Za-z_$][\w$]*)\s*\(\s*\)\s*;?\s*$/);
       if (onfull && !callback) avert('onfull invalide sur le récipient #' + el.id + ' : utilisez nomDeFonction()');
+      var ancienneCouleurRecipient = el.style.getPropertyValue('--pingu-recipient-couleur');
+      var anciennePrioriteRecipient = el.style.getPropertyPriority('--pingu-recipient-couleur');
+      el.style.setProperty('--pingu-recipient-couleur', PAL.valeurs[PAL.index[couleur]]);
+      N.modifs.push(function () {
+        if (ancienneCouleurRecipient) el.style.setProperty('--pingu-recipient-couleur', ancienneCouleurRecipient, anciennePrioriteRecipient);
+        else el.style.removeProperty('--pingu-recipient-couleur');
+      });
+      marquer(el, 'pingu-recipient');
       var b = {
         type: 'boite', genre: avecTrappe ? 'trapdoor' : 'boite', id: el.id,
         def: {
@@ -532,10 +574,18 @@
       N.trappes.push(t); N.solides.push(t); N.objets[id] = t;
       definirAttribut(el, 'data-pingu-trappe-id', id);
     });
-    // Bouton « commencer »
+    // Le bouton est optionnel ; la classe permet un démarrage souris même si le site n'en fournit pas.
     J.boutonCommencer = $1(CONFIG.boutonCommencer);
-    if (J.boutonCommencer) { marquer(J.boutonCommencer, 'pingu-commencer'); J.rectCommencer = rectDoc(J.boutonCommencer); }
-    else avert('bouton « commencer » introuvable (' + CONFIG.boutonCommencer + ')');
+    if (!J.boutonCommencer) {
+      J.boutonCommencer = document.createElement('button');
+      J.boutonCommencer.type = 'button';
+      J.boutonCommencer.textContent = '▶ Commencer';
+      J.boutonCommencer.className = 'bouton-commencer';
+      document.body.appendChild(J.boutonCommencer);
+      N.modifs.push(function () { if (J.boutonCommencer && J.boutonCommencer.parentNode) J.boutonCommencer.parentNode.removeChild(J.boutonCommencer); });
+    }
+    marquer(J.boutonCommencer, 'pingu-commencer');
+    J.rectCommencer = rectDoc(J.boutonCommencer);
   }
 
   /* Couleurs aléatoires (option du niveau) :

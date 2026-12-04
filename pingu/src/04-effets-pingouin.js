@@ -148,8 +148,6 @@
     PG.angle += da * Math.min(1, dt * 14);
 
     majCrayon();
-    if (CONFIG.interactionsPingu && J.phase === 'preparation' && J.rectCommencer &&
-        chevauche(rectPingouin(), J.rectCommencer)) demarrerPartie();
     J.cible = chercherCible();
     if (CONFIG.pingouin.suivreDefilement && PG.enMarche) suivreCamera();
   }
