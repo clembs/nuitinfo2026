@@ -187,6 +187,7 @@
     var P = Phys;
     for (var i = 0; i < L.n; i++) {
       P.x[i] = P.px[i] = L.x0[i]; P.y[i] = P.py[i] = L.y0[i];
+      L.visible[i] = 1;
       P.ang[i] = 0; P.coul[i] = L.coul0[i]; P.actif[i] = 0; P.dort[i] = 0; P.calme[i] = 0;
     }
   }
@@ -307,8 +308,10 @@
     N = {
       def: def, id: def.id || 'niveau', nom: def.nom || def.id || 'Niveau',
       boites: [], solides: [], poussables: [], zones: [], boutonsPeinture: [], interactifs: [],
-      objets: {}, traits: [], modifs: [], encre: {}, couleursCrayons: [], ventZone: null, reperes: []
+      objets: {}, traits: [], modifs: [], encre: {}, couleursCrayons: [], ventZone: null, reperes: [],
+      limiteChuteEl: def.limiteChute ? $1(def.limiteChute) : null
     };
+    if (def.limiteChute && !N.limiteChuteEl) avert('limite de chute introuvable (' + def.limiteChute + ')');
     J.monde = { w: docLargeur(), h: docHauteur() };
 
     // a) Classes / attributs posés par le niveau sur des éléments du site.

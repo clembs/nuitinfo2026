@@ -46,6 +46,8 @@ Un fichier `.json` ne se charge que si la page est servie en http(s). Un fichier
 
 Pour aller plus loin, définissez `window.PinguJeuConfig = { … }` avant le script. Il surcharge
 l'objet `CONFIG` en tête de `pingu-jeu.js` : touches, palette, vitesse, physique, plafond de lettres, etc.
+Un niveau peut aussi définir `limiteChute: '#zone-jeu'` pour retirer les lettres qui sortent par le bas
+de cette zone et terminer le bilan sans attendre qu'elles atteignent le bas de toute la page.
 
 ## Modifier le moteur
 

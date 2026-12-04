@@ -316,6 +316,17 @@
     physique.nbRapides = nombreLettresRapides;
   }
 
+  // Les lettres sorties de la zone de jeu sont perdues et ne doivent plus retarder le bilan.
+  function physRetirerLettresHorsZone() {
+    if (!N || !N.limiteChuteEl) return;
+    var P = Phys, limite = rectDoc(N.limiteChuteEl), bas = limite.y + limite.h;
+    for (var i = 0; i < P.n; i++) {
+      if (!P.actif[i] || P.y[i] - P.r[i] <= bas) continue;
+      P.actif[i] = 0;
+      L.visible[i] = 0;
+    }
+  }
+
   function physReveillerTout() {
     for (var indiceLettre = 0; indiceLettre < Phys.n; indiceLettre++) {
       if (!Phys.actif[indiceLettre]) continue;

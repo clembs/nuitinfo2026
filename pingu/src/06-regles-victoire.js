@@ -46,6 +46,14 @@
     mesurerBoites();
     if (J.phase !== 'chute') return;
     J.tChute += dt;
+    var lettresActives = 0;
+    for (var i = 0; i < Phys.n; i++) if (Phys.actif[i]) lettresActives++;
+    if (!lettresActives && J.evaluationArmee) {
+      J.evaluationArmee = false;
+      if (N.boites.length && N.boites.every(function (b) { return b.ok; })) victoire();
+      else proposerDefaite();
+      return;
+    }
     // « Les lettres ne bougent plus » : au plus 1 % d'entre elles dépassent le seuil de vitesse.
     var tol = Math.max(2, Math.round(L.n * CONFIG.repos.tolerance)), rapides = Phys.nbRapides || 0;
     if (J.tChute > CONFIG.repos.delaiMin && rapides <= tol) J.tCalme += dt; else J.tCalme = 0;
