@@ -403,11 +403,6 @@
 .pingu-commencer:hover { background: #303b50 !important; }
 html:not(.pingu-phase-preparation) .pingu-commencer { display: none !important; }
 
-html.pingu-phase-preparation .pingu-commencer {
-  outline: 3px solid #1f9d55 !important;
-  outline-offset: 4px !important;
-  animation: pingu-appel 1.6s ease-in-out infinite;
-}
 .pingu-presse { filter: brightness(0.85); }
 
 /* ---- 8. Animations ---- */
@@ -419,7 +414,6 @@ html.pingu-phase-preparation .pingu-commencer {
 @keyframes pingu-ecrase { 0% { transform: scale(1.15, 0.8); } 60% { transform: scale(0.95, 1.06); } 100% { transform: none; } }
 @keyframes pingu-tape { 0% { transform: scale(1); } 40% { transform: scale(0.92); } 100% { transform: scale(1); } }
 @keyframes pingu-refus { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-@keyframes pingu-appel { 0%, 100% { outline-color: rgba(31, 157, 85, 1); } 50% { outline-color: rgba(31, 157, 85, 0.25); } }
 @keyframes pingu-drapeau { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.82) skewY(4deg); } }
 @keyframes pingu-entree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pingu-fondu { from { opacity: 0; } to { opacity: 1; } }
