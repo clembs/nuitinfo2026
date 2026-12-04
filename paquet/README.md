@@ -6,7 +6,7 @@ Tout est inclus (three.js, GSAP, Lenis, modèles 3D) : aucune dépendance, march
 
 ## 1. Installer
 
-Depuis npm (si le paquet est publié) :
+Depuis npm (https://www.npmjs.com/package/poumon-filtre-urbain) :
 
 ```sh
 npm install poumon-filtre-urbain
