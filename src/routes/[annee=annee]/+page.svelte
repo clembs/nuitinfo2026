@@ -8,22 +8,9 @@
 
 <svelte:head>
   <title>Inventions de {data.annee}</title>
-  <script>
-    window.PinguNiveaux = [
-      {
-        id: 'mon-niveau',
-        crayons: { rouge: { traits: 3, longueur: 900 } }
-      }
-    ];
-  </script>
-
-  <script src="pingu-jeu.js" data-niveau="mon-niveau" defer></script>
 </svelte:head>
 
-<h1 class="tomber tomber--rouge">Inventions de <time>{data.annee}</time></h1>
-
-<div id="bac-vert" class="recipient vert"></div>
-<div id="bac-rouge" class="recipient rouge"></div>
+<h1>Inventions de <time>{data.annee}</time></h1>
 
 <ListeInventions
   inventions={data.inventions}
