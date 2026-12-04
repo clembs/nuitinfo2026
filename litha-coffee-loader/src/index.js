@@ -54,8 +54,7 @@ function call(target, name, ...args) {
 }
 
 function connectMachine(host) {
-  const factory = machineApi.createMachine
-    ?? (typeof machineApi.default === 'function' ? machineApi.default : null);
+  const factory = typeof machineApi.createMachine === 'function' ? machineApi.createMachine : null;
   let machine = null;
   if (factory) {
     try {
@@ -105,9 +104,7 @@ function createFallbackMachine(host) {
 }
 
 function readMessage(state) {
-  const resolver = messageApi.resolveMessage
-    ?? messageApi.getMessage
-    ?? (typeof messageApi.default === 'function' ? messageApi.default : null);
+  const resolver = typeof messageApi.resolveMessage === 'function' ? messageApi.resolveMessage : null;
   if (resolver) {
     try {
       const text = resolver(state);
@@ -122,8 +119,7 @@ function readMessage(state) {
 }
 
 function connectSound() {
-  const factory = soundApi.createSound
-    ?? (typeof soundApi.default === 'function' ? soundApi.default : null);
+  const factory = typeof soundApi.createSound === 'function' ? soundApi.createSound : null;
   let api = null;
   if (factory) {
     try {
@@ -223,6 +219,7 @@ export class CoffeeLoader {
 
   update(progression) {
     this.progress = clampProgress(progression);
+    if (this.progress < 100) this.celebrated = false;
     this.root.dataset.progress = String(this.progress);
     this.progressEl.textContent = String(Math.round(this.progress));
     this.meterEl.style.width = `${this.progress}%`;
@@ -294,7 +291,6 @@ export class CoffeeLoader {
       }
       return;
     }
-    this.celebrated = false;
     if (this.progress > 0) this.soundControl.startPour();
     else this.soundControl.stop();
   }
