@@ -117,6 +117,6 @@ Après toute modification : `node build.js` (régénère `index.html` et `vignet
 
 ## Paquet npm (`paquet/`)
 
-`node build.js` remplit aussi `paquet/` : `vignette.js` (la vignette) et `experience/index.html` (la page complète). Usage dans le site commun : voir `paquet/README.md` (`monterVignette()` pose la vignette fixe en haut à droite, 15 % de la hauteur de l'écran). Publier : `cd paquet && npm publish` (compte npm requis).
+`node build.js` remplit aussi `paquet/` : `vignette.js` (la vignette) et `experience/index.html` (la page complète). Usage dans le site commun : voir `paquet/README.md` (`monterVignette()` pose la vignette fixe en haut à droite, 15 % de la hauteur de l’écran). Publier : `cd paquet && npm publish` (compte npm requis), ou sans publier : `npm pack` puis `npm install ./poumon-filtre-urbain-1.0.1.tgz` dans le projet principal.
 
 Avant le premier build : `npm install` (esbuild, three, gsap, lenis : ils sont intégrés aux fichiers livrés, qui marchent ensuite sans Internet).

@@ -1,17 +1,20 @@
 {
   "name": "poumon-filtre-urbain",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Vignette 3D du Poumon-Filtre urbain (Musée des réussites 2026 → 2046) à poser sur un site, et l'expérience 3D complète.",
   "type": "module",
   "main": "index.js",
+  "types": "index.d.ts",
   "exports": {
-    ".": "./index.js",
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
     "./vignette.js": "./vignette.js",
-    "./experience/index.html": "./experience/index.html"
+    "./experience/index.html": "./experience/index.html",
+    "./package.json": "./package.json"
   },
+  "sideEffects": ["./vignette.js"],
   "bin": { "poumon-filtre-urbain": "bin/copier.js" },
   "files": ["index.js", "index.d.ts", "vignette.js", "experience/", "bin/"],
-  "types": "index.d.ts",
+  "engines": { "node": ">=16.7" },
   "keywords": ["three", "web-component", "nuit-de-l-info"],
   "license": "MIT"
 }

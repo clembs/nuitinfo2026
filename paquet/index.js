@@ -9,7 +9,7 @@ export function definirVignette() {
 /**
  * Pose la vignette 3D fixe en haut à droite de la page. Un clic ouvre l'expérience.
  * @param {object} [o]
- * @param {string} [o.href]   adresse de l'expérience (par défaut 'poumon-filtre/index.html', retour vers la page courante)
+ * @param {string} [o.href]   adresse de l'expérience (par défaut 'poumon-filtre/index.html' ; ?retour= vers la page courante est ajouté)
  * @param {string} [o.hauteur] hauteur CSS (par défaut '15vh')
  * @param {string} [o.marge]   écart aux bords (par défaut '16px')
  * @param {number} [o.croissance] 0..1 : stade de l'arbre (1 = adulte)
@@ -18,7 +18,8 @@ export function definirVignette() {
 export async function monterVignette(o = {}) {
   if (typeof window === 'undefined') return null;
   await definirVignette();
-  const href = o.href || 'poumon-filtre/index.html?retour=' + encodeURIComponent(location.href);
+  const base = o.href || 'poumon-filtre/index.html';
+  const href = /[?&]retour=/.test(base) ? base : base + (base.includes('?') ? '&' : '?') + 'retour=' + encodeURIComponent(location.href);   // retour vers la page courante
   let el = document.getElementById(ID);
   if (!el) { el = document.createElement('poumon-filtre-3d'); el.id = ID; el.setAttribute('sans-texte', ''); el.setAttribute('href', href); document.body.appendChild(el); }   // href avant l'insertion : l'élément le lit en entrant dans la page
   else { el.setAttribute('href', href); el.shadowRoot?.querySelector('a')?.setAttribute('href', href); }

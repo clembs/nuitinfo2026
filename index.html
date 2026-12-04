@@ -45381,7 +45381,7 @@ document.querySelectorAll("#interne [data-ferme]").forEach((b) => b.addEventList
     sur = /^(https?|file):$/.test(new URL(u, location.href).protocol);
   } catch {
   }
-  $("siteMusee").href = u && sur ? u : "vignette/exemple.html";
+  $("siteMusee").href = u && sur ? u : /^https?:/.test(document.referrer) ? document.referrer : "vignette/exemple.html";
 }
 var fluxVisible = false;
 var fluxSystemes = /* @__PURE__ */ new Map();
