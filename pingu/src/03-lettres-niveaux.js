@@ -239,8 +239,7 @@
   }
 
   function completerNiveau(def) {
-    var niveau = {};
-    Object.keys(def || {}).forEach(function (cle) { niveau[cle] = def[cle]; });
+    var niveau = fusion({}, def || {});
 
     var crayons = {};
     Object.keys(niveau.crayons || {}).forEach(function (couleur) {
@@ -263,7 +262,7 @@
       };
     });
     niveau.crayons = crayons;
-    if (niveau.notation == null) niveau.notation = CONFIG.niveauDefaut.notation;
+    if (niveau.notation == null) niveau.notation = fusion({}, CONFIG.niveauDefaut.notation);
     return niveau;
   }
 
@@ -385,7 +384,7 @@
       var ci = PAL.index[nom];
       if (ci == null) { avert('crayon de couleur inconnue : ' + nom); return; }
       var c = def.crayons[nom] || {};
-      N.encre[ci] = { traitsMax: nombre(c.traits, CONFIG.niveauDefaut.crayon.traits), longueurMax: nombre(c.longueur, CONFIG.niveauDefaut.crayon.longueur), traits: 0, longueur: 0 };
+      N.encre[ci] = { traitsMax: c.traits, longueurMax: c.longueur, traits: 0, longueur: 0 };
       N.couleursCrayons.push(ci);
     });
 
