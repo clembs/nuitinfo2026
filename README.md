@@ -57,6 +57,20 @@ de la même largeur juste au-dessus. Son identifiant de jeu est `trappe-<id-de-l
 déclarez par exemple `effets: { porte: { action: 'basculer', cibles: '@trappe-plateforme' } }` et
 utilisez `data-effet="porte"`. La trappe suit l'élément quand sa position ou sa taille change.
 
+Ajoutez `recipient` et exactement une classe de couleur de la palette (`rouge`, `bleu`, etc.) au même
+élément pour créer un récipient à ses dimensions et à sa position. Ajouter aussi `trappe` crée un
+couvercle lié à ce récipient :
+
+```html
+<div id="bac-bleu" class="recipient bleu trappe"></div>
+```
+
+Le récipient est référencé par `@bac-bleu` et sa trappe par `@trappe-bac-bleu`. Le jeu inscrit aussi
+les identifiants dans `data-pingu-recipient-id` et `data-pingu-trappe-id`. Les attributs facultatifs
+`data-min`, `data-max`, `data-intrus-max` et `data-epaisseur` règlent le seuil de remplissage, les
+intrus tolérés et l'épaisseur des parois. Les récipients suivent les changements de taille ou de
+position de leur élément HTML.
+
 ## Modifier le moteur
 
 Le fichier intégré `pingu-jeu.js` est généré : ne le modifiez pas directement. Les sources sont

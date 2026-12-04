@@ -73,7 +73,7 @@
     .site-pied a { color: #fff; }
 
     .terrain-jeu { width: min(1158px, calc(100% - 32px)); min-height: 520px; margin: 24px auto; padding: 22px 26px;
-                   border: 1px solid #d9e3ed; border-radius: 16px; background: #f0f7fc; }
+                   position: relative; border: 1px solid #d9e3ed; border-radius: 16px; background: #f0f7fc; }
     .terrain-jeu h2 { margin: 0 0 6px; font: 700 22px/1.2 system-ui, sans-serif; }
     .terrain-jeu__consigne { margin: 0 0 18px; color: var(--gris); font: 14px/1.5 system-ui, sans-serif; }
     .terrain-jeu__textes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -81,6 +81,9 @@
                           font: 17px/1.5 Georgia, "Times New Roman", serif; }
     .terrain-jeu__texte--rouge { border-top: 4px solid #d94b45; }
     .terrain-jeu__texte--bleu { border-top: 4px solid #3975c6; }
+    .recipient { position: absolute; bottom: 18px; width: 25%; height: 170px; }
+    .recipient.rouge { left: 12.5%; }
+    .recipient.bleu { left: 62.5%; }
     .terrain-jeu .bouton-commencer {
       position: fixed; right: 24px; bottom: 24px; z-index: 2147483001;
       width: min(280px, calc(100vw - 32px)); margin: 0;
@@ -136,16 +139,10 @@
         bleu: { traits: 3, longueur: 700 }
       },
       effets: {
-        trappe: { action: 'basculer', cibles: '@trappe-terrain-jeu', libelle: 'Ouvrir / fermer la trappe' },
+        trappe: { action: 'basculer', cibles: '@trappe-recipient-bleu', libelle: 'Ouvrir / fermer la trappe' },
         vent: { action: 'vent', min: -900, max: 900, libelle: 'Vent' },
         passage: { action: 'vent', valeur: -500, repos: 0, libelle: 'Vent vers la gauche' }
-      },
-      boites: [
-        { id: 'boite-rouge', couleur: 'rouge', ancre: '#terrain-jeu', fx: 0.25, fy: 1,
-          origine: [0.5, 1], dy: -18, largeur: '25%', hauteur: 170, min: 12, max: 100, intrusMax: 8 },
-        { type: 'trapdoor', trapdoorid: 'trappe-bleue',  id: 'boite-bleue', couleur: 'bleu', ancre: '#terrain-jeu', fx: 0.75, fy: 1,
-          origine: [0.5, 1], dy: -18, largeur: '25%', hauteur: 170, min: 12, max: 100, intrusMax: 8 }
-      ]
+      }
     }];
   </script>
   <script src="pingu-jeu.js" data-niveau="unai-jouable"
@@ -163,13 +160,15 @@
     </nav>
   </header>
 
-  <section id="terrain-jeu" class="terrain-jeu trappe">
+  <section id="terrain-jeu" class="terrain-jeu">
     <h2>À toi de jouer : trie les lettres</h2>
     <p class="terrain-jeu__consigne">Clique sur « Commencer » pour lancer la partie. Utilise Z Q S D pour guider Pingu et les lettres ; clique sur les outils pour les activer.</p>
     <div class="terrain-jeu__textes">
       <p class="terrain-jeu__texte terrain-jeu__texte--rouge tomber tomber--rouge">Le graphite de Borrowdale a longtemps été pris pour du plomb. Sa trace brillante a inspiré le crayon à papier.</p>
       <p class="terrain-jeu__texte terrain-jeu__texte--bleu tomber tomber--bleu">Nicolas-Jacques Conté mélange graphite et argile. En variant les proportions, il obtient des mines de duretés différentes.</p>
     </div>
+    <div id="recipient-rouge" class="recipient rouge" data-min="12" data-max="100" data-intrus-max="8" aria-label="Récipient rouge"></div>
+    <div id="recipient-bleu" class="recipient bleu trappe" data-min="12" data-max="100" data-intrus-max="8" aria-label="Récipient bleu avec trappe"></div>
     <button type="button" class="bouton-commencer">▶ Commencer</button>
   </section>
   <script>

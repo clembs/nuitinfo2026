@@ -374,20 +374,19 @@
       placerSolideJeu(s);
     });
 
+    // e) Éléments du site.
+    detecterElementsSite();
     // Liaison explicite des conteneurs spécialisés aux objets Trapdoor.
     N.declencheurs.concat(N.recepteurs).forEach(function (b) {
       if (!b.trapdoorId) { avert('conteneur « ' + b.id + ' » sans trapdoorId'); return; }
       b.trapdoor = N.objets[b.trapdoorId];
       if (!b.trapdoor || b.trapdoor.genre !== 'trapdoor') avert('trappe inconnue « ' + b.trapdoorId + ' » pour le conteneur « ' + b.id + ' »');
     });
-
-    // e) Éléments du site.
-    detecterElementsSite();
     initialiserReperes();
   }
 
   function placerBoite(b) {
-    var r = resoudreRect(b.def, 160, 200), e = b.e;
+    var r = b.elementAncre ? rectDoc(b.elementAncre) : resoudreRect(b.def, 160, 200), e = b.e;
     b.x = r.x; b.y = r.y; b.w = r.w; b.h = r.h;
     b.murs[0] = { x: r.x, y: r.y, w: e, h: r.h };                 // paroi gauche
     b.murs[1] = { x: r.x + r.w - e, y: r.y, w: e, h: r.h };       // paroi droite
@@ -412,8 +411,40 @@
     N.solides.forEach(function (s) { if (s.type === 'jeu') placerSolideJeu(s); });
   }
 
+  function detecterRecipients() {
+    $$('.recipient').forEach(function (el) {
+      if (el.closest('.pingu-scene')) return;
+      if (!el.id) { avert('élément .recipient sans id : ajoutez un id pour créer son récipient'); return; }
+      if (N.objets[el.id]) { avert('id de récipient déjà utilisé : ' + el.id); return; }
+      var couleurs = Array.prototype.filter.call(el.classList, function (nom) {
+        return Object.prototype.hasOwnProperty.call(PAL.index, nom);
+      });
+      if (couleurs.length !== 1) {
+        avert('élément .recipient #' + el.id + ' : ajoutez exactement une classe de couleur (ex. .bleu)');
+        return;
+      }
+      var couleur = couleurs[0], avecTrappe = el.classList.contains('trappe');
+      var b = {
+        type: 'boite', genre: avecTrappe ? 'trapdoor' : 'boite', id: el.id,
+        def: {
+          min: el.getAttribute('data-min'), max: el.getAttribute('data-max'),
+          intrusMax: el.getAttribute('data-intrus-max'), epaisseur: el.getAttribute('data-epaisseur')
+        },
+        couleur: PAL.index[couleur], e: nombre(el.getAttribute('data-epaisseur'), CONFIG.boites.epaisseurParoi),
+        intrusMax: nombre(el.getAttribute('data-intrus-max'), CONFIG.boites.intrusMax),
+        trapdoorId: avecTrappe ? 'trappe-' + el.id : null, declencheurEtat: false,
+        niveau: 0, nb: 0, intrus: 0, ok: false, cols: null, murs: [{}, {}, {}], elementAncre: el
+      };
+      placerBoite(b);
+      N.boites.push(b); N.objets[b.id] = b;
+      if (avecTrappe) N.recepteurs.push(b);
+      definirAttribut(el, 'data-pingu-recipient-id', b.id);
+    });
+  }
+
   function detecterElementsSite() {
     var def = N.def;
+    detecterRecipients();
     // Solides du site
     $$('.solide').forEach(function (el) {
       if (el.closest('.pingu-scene')) return;
@@ -547,6 +578,13 @@
   // Mesure, à chaque image, les éléments du site (la page peut bouger : images, <details>…).
   function mesurerSite() {
     var changeSolide = false;
+    N.boites.forEach(function (b) {
+      if (!b.elementAncre) return;
+      var x = b.x, y = b.y, w = b.w, h = b.h;
+      placerBoite(b);
+      if (Math.abs(x - b.x) > 0.5 || Math.abs(y - b.y) > 0.5 ||
+          Math.abs(w - b.w) > 0.5 || Math.abs(h - b.h) > 0.5) changeSolide = true;
+    });
     N.solides.forEach(function (s) { if (s.type === 'site' && majRect(s, rectDoc(s.el))) changeSolide = true; });
     N.poussables.forEach(function (p) { majRect(p, rectDoc(p.el)); });
     N.zones.forEach(function (z) { majRect(z, rectDoc(z.el)); });
