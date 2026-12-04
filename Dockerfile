@@ -1,13 +1,13 @@
 # Étape 1 : build du site avec Node.js
-FROM node:24-alpine AS build
+FROM oven/bun:latest AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN bun install --omit=dev
 
 COPY . .
 # SvelteKit vérifie que DATABASE_URL existe au build ; la vraie valeur est lue au démarrage
-RUN DATABASE_URL=mysql://build@localhost/build npm run build
+RUN DATABASE_URL=mysql://build@localhost/build bun run build
 
 # Étape 2 : image d'exécution, sans les sources ni les dépendances de dev
 # (adapter-node embarque les devDependencies utilisées, comme drizzle-orm et mysql2, dans build/)
