@@ -4,7 +4,59 @@ Vignette 3D du Poumon-Filtre urbain, fixe en haut à droite du site (15 % de la 
 
 Tout est inclus (three.js, GSAP, Lenis, modèles 3D) : aucune dépendance, marche sans Internet.
 
-## 1. Installer
+## Brancher au projet principal (site du musée, SvelteKit)
+
+Déjà fait sur la branche `poumon-filtre` de https://github.com/clembs/nuitinfo2026 (à fusionner dans `sujet-national`). Pour le refaire ailleurs, 3 étapes :
+
+**1. Installer le paquet**
+
+```sh
+npm install -D poumon-filtre-urbain
+bun install   # si le projet utilise aussi bun
+```
+
+**2. Servir l'expérience 3D sur `/poumon-filtre`** : créer `src/routes/poumon-filtre/+server.ts`
+
+```ts
+// Un seul fichier HTML autonome : rien d'autre à copier dans static/
+import experience from 'poumon-filtre-urbain/experience/index.html?raw';
+
+import type { RequestHandler } from './$types';
+
+export const GET: RequestHandler = () =>
+  new Response(experience, {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=3600',
+    },
+  });
+```
+
+**3. Afficher la vignette sur toutes les pages** : dans `src/routes/+layout.svelte`
+
+```svelte
+<script lang="ts">
+  import { afterNavigate } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import { onDestroy } from 'svelte';
+  import { demonterVignette, monterVignette } from 'poumon-filtre-urbain';
+  // … imports existants
+
+  // remontée à chaque navigation : le bouton « ← Site du musée » ramène à la page courante
+  afterNavigate(() => {
+    void monterVignette({ href: resolve('/poumon-filtre') });
+  });
+  onDestroy(demonterVignette);
+</script>
+```
+
+**Vérifier** : `npm run dev`, l'arbre apparaît en haut à droite de chaque page ; un clic ouvre le musée 3D sur `/poumon-filtre` ; « ← Site du musée » ramène à la page de départ.
+
+**Mettre à jour** : `npm install -D poumon-filtre-urbain@latest` (puis `bun install`).
+
+## Autres sites
+
+### 1. Installer
 
 Depuis npm (https://www.npmjs.com/package/poumon-filtre-urbain) :
 
@@ -18,7 +70,7 @@ Sans publier : dans ce dépôt, `cd paquet && npm pack` produit `poumon-filtre-u
 npm install ./poumon-filtre-urbain-1.0.1.tgz
 ```
 
-## 2. Copier l'expérience dans les fichiers statiques du site
+### 2. Copier l'expérience dans les fichiers statiques du site
 
 ```sh
 npx poumon-filtre-urbain public/poumon-filtre
@@ -26,7 +78,7 @@ npx poumon-filtre-urbain public/poumon-filtre
 
 Le dossier dépend du framework : `public/` (Vite, React, Vue, Next.js), `static/` (SvelteKit), ou la racine du site en HTML simple. L'expérience est alors servie à `/poumon-filtre/index.html`. Astuce : ajouter `"postinstall": "poumon-filtre-urbain public/poumon-filtre"` aux scripts du projet principal pour la recopier à chaque installation.
 
-## 3. Afficher la vignette
+### 3. Afficher la vignette
 
 ```js
 import { monterVignette } from 'poumon-filtre-urbain';

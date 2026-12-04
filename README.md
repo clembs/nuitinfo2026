@@ -24,7 +24,7 @@ Le jumeau numérique est une visite 3D du musée (bâtiment classique prolongé 
 
 ## Lancer la page
 
-Ouvrir `index.html` dans le navigateur (double-clic). Aucun serveur n'est nécessaire : le musée 3D est intégré dans le fichier. Une connexion internet est nécessaire : three.js, GSAP et Lenis sont chargés depuis un CDN.
+Ouvrir `index.html` dans le navigateur (double-clic). Aucun serveur n'est nécessaire : le musée 3D est intégré dans le fichier. three.js, GSAP et Lenis sont intégrés : marche sans Internet.
 
 ## Contenu
 
@@ -94,13 +94,17 @@ Une première version de la page, **HygroVitrine 2046** (humidité d'une vitrine
 
 ## Brancher sur le site général du musée
 
-La page est autonome (un seul `index.html`, modèles inclus ; seul three.js vient d'un CDN).
+Le projet est publié sur npm : [`poumon-filtre-urbain`](https://www.npmjs.com/package/poumon-filtre-urbain). Il apporte la vignette 3D (fixe en haut à droite de chaque page) et l'expérience complète (un seul HTML, tout inclus, marche sans Internet).
 
-1. Copier `index.html` dans le site statique, par exemple `poumon-filtre/index.html`.
-2. Ajouter dans le site du musée un lien d'entrée : `<a href="poumon-filtre/index.html?retour=../index.html">Visiter le Poumon-Filtre urbain →</a>`.
-3. Le bouton « ← Site du musée » de l'en-tête renvoie vers `?retour=`, sinon vers `vignette/exemple.html`.
+Dans le projet principal (SvelteKit, https://github.com/clembs/nuitinfo2026, branche `poumon-filtre`, déjà branché) :
 
-Si le site doit rester sur une seule page, on peut aussi l'afficher en `<iframe src="poumon-filtre/index.html" allow="autoplay" style="width:100%;height:100vh;border:0">`.
+1. `npm install -D poumon-filtre-urbain`
+2. `src/routes/poumon-filtre/+server.ts` sert l'expérience : `import experience from 'poumon-filtre-urbain/experience/index.html?raw'` puis `new Response(experience, { headers: { 'content-type': 'text/html; charset=utf-8' } })`.
+3. `src/routes/+layout.svelte` affiche la vignette : `afterNavigate(() => { void monterVignette({ href: resolve('/poumon-filtre') }); })` et `onDestroy(demonterVignette)`.
+
+Code complet, et usage avec React, Vue ou du HTML simple : [`paquet/README.md`](paquet/README.md).
+
+Le bouton « ← Site du musée » de l'expérience renvoie vers `?retour=` (ajouté par `monterVignette`), sinon vers la page précédente.
 
 ## Organisation du code
 
@@ -117,6 +121,6 @@ Après toute modification : `node build.js` (régénère `index.html` et `vignet
 
 ## Paquet npm (`paquet/`)
 
-`node build.js` remplit aussi `paquet/` : `vignette.js` (la vignette) et `experience/index.html` (la page complète). Usage dans le site commun : voir `paquet/README.md` (`monterVignette()` pose la vignette fixe en haut à droite, 15 % de la hauteur de l’écran). Publié sur npm : https://www.npmjs.com/package/poumon-filtre-urbain. Nouvelle version : monter `version` dans `paquet/package.json`, `node build.js`, puis `cd paquet && npm publish` (compte npm avec 2FA, depuis un terminal Windows normal), ou sans publier : `npm pack` puis `npm install ./poumon-filtre-urbain-1.0.1.tgz` dans le projet principal.
+`node build.js` remplit aussi `paquet/` : `vignette.js` (la vignette) et `experience/index.html` (la page complète). Comment le brancher au projet principal (SvelteKit) : voir `paquet/README.md`, section « Brancher au projet principal » (`monterVignette()` pose la vignette fixe en haut à droite, 15 % de la hauteur de l’écran). Publié sur npm : https://www.npmjs.com/package/poumon-filtre-urbain. Nouvelle version : monter `version` dans `paquet/package.json`, `node build.js`, puis `cd paquet && npm publish` (compte npm avec 2FA, depuis un terminal Windows normal), ou sans publier : `npm pack` puis `npm install ./poumon-filtre-urbain-1.0.1.tgz` dans le projet principal.
 
 Avant le premier build : `npm install` (esbuild, three, gsap, lenis : ils sont intégrés aux fichiers livrés, qui marchent ensuite sans Internet).
