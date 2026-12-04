@@ -64,10 +64,10 @@ Depuis npm (https://www.npmjs.com/package/poumon-filtre-urbain) :
 npm install poumon-filtre-urbain
 ```
 
-Sans publier : dans ce dépôt, `cd paquet && npm pack` produit `poumon-filtre-urbain-1.0.1.tgz`. Copier ce fichier dans le projet principal puis :
+Sans publier : dans ce dépôt, `cd paquet && npm pack` produit `poumon-filtre-urbain-1.0.2.tgz`. Copier ce fichier dans le projet principal puis :
 
 ```sh
-npm install ./poumon-filtre-urbain-1.0.1.tgz
+npm install ./poumon-filtre-urbain-1.0.2.tgz
 ```
 
 ### 2. Copier l'expérience dans les fichiers statiques du site

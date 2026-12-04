@@ -1,6 +1,6 @@
 {
   "name": "poumon-filtre-urbain",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Vignette 3D du Poumon-Filtre urbain (Musée des réussites 2026 → 2046) à poser sur un site, et l'expérience 3D complète.",
   "type": "module",
   "main": "index.js",
