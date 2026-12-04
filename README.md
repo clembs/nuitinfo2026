@@ -130,9 +130,14 @@ Voir `pingu-niveaux.js`, entièrement commenté. Résumé :
   couleursAleatoires: false,                  // ou { couleurs: ['rouge','bleu'], cible: 'racines' | 'enfants' | 'mots' }
   elements: [{ selecteur: '.btn', classes: 'poussable', attributs: { 'data-effet': 'vent' } }], // classes posées par le niveau
   crayons: { rouge: { traits: 3, longueur: 900 } },   // par couleur : nombre de traits, encre en px
-  boites: [{ id: 'b1', couleur: 'rouge', ancre: '#article', fx: 0, fy: 1, dx: -230, dy: 300,
-             largeur: 190, hauteur: 220, min: 60, max: 160, intrusMax: 10 }],  // min / max en px ou "40%"
-  solides: [{ id: 'trappe', apparence: 'trappe', ancre: '#article', fy: 1, largeur: '100%', hauteur: 14, actif: true }],
+  boites: [
+    { type: 'trigger', id: 'b1', couleur: 'rouge', trapdoorId: 'trappe-1', ancre: '#article', fx: 0, fy: 1,
+      dx: -230, dy: 300, largeur: 190, hauteur: 220, min: 60, max: 160, intrusMax: 10 },
+    { type: 'trapdoor', id: 'b2', couleur: 'bleu', trapdoorId: 'trappe-1', ancre: '@b1', fx: 1, fy: 0,
+      dx: 220, dy: 0, largeur: 190, hauteur: 220, min: 60, max: 160, intrusMax: 10 }
+  ],
+  trappes: [{ id: 'trappe-1', apparence: 'trappe', ancre: '@b2', fy: 0, origine: [0.5, 1], largeur: '100%', hauteur: 14, closed: true }],
+  solides: [{ id: 'bloc', apparence: 'bloc', ancre: '#article', fy: 1, largeur: '100%', hauteur: 14, actif: true }],
   effets: {                                   // reliés aux éléments par data-effet
     trappe: { action: 'basculer', cibles: ['trappe'] },   // aussi 'ouvrir', 'fermer'
     vent:   { action: 'vent', min: -1500, max: 1500 },    // px/s² ; zone: '#selecteur' pour le limiter
@@ -150,7 +155,10 @@ décalent ce point en px. `origine` indique quel point de l'objet s'y place : `[
 par défaut), `[0.5, 1]` (milieu du bas)… `largeur` et `hauteur` sont en px ou en `%` de l'ancre.
 Ancrer les objets sur des éléments de l'article garde le niveau juste si la mise en page change.
 
+**Trappes et conteneurs spécialisés.** Déclare une trappe dans `trappes`, puis relie-la à un conteneur via `trapdoorId`. `type: 'trigger'` ouvre la trappe dès que le bac atteint `min` sans dépasser `intrusMax`; `type: 'trapdoor'` désigne le bac qui reçoit les lettres après l'ouverture. Chaque conteneur récepteur doit avoir le même `trapdoorId` que sa trappe.
+
 **Cibles des effets.** Ce sont les `id` des solides du niveau, ou des sélecteurs d'éléments `.solide` du site.
+
 `basculer` : quand l'élément est activé (bouton enfoncé, `<details>` ouvert), les cibles passent à
 l'inverse de leur état initial.
 

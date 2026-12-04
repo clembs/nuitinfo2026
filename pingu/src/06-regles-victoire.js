@@ -1,4 +1,4 @@
-  /** @file Évaluation du repos des lettres, des objectifs et du score. */
+/** @file Évaluation du repos des lettres, des objectifs et du score. */
   /* ==========================================================================
      ==== 10. RÈGLES : REPOS, VICTOIRE, DÉFAITE, NOTATION
      ========================================================================== */
@@ -44,6 +44,7 @@
    */
   function majRegles(dt) {
     mesurerBoites();
+    majDeclencheursTrappes();
     if (J.phase !== 'chute') return;
     J.tChute += dt;
     // « Les lettres ne bougent plus » : au plus 1 % d'entre elles dépassent le seuil de vitesse.
@@ -177,4 +178,14 @@
     var c = CONFIG.pingouin.collision / 2;
     PG.x = borner(window.scrollX + (J.porteX || R.vw / 2), c, J.monde.w - c);
     PG.y = borner(window.scrollY + R.vh - 120, c, J.monde.h - c);
+  }
+
+  function majDeclencheursTrappes() {
+    if (!N.declencheurs) return;
+    N.declencheurs.forEach(function (b) {
+      if (b.declencheurEtat || !b.trapdoor) return;
+      if (b.nb <= 0 || b.niveau < b.min || b.niveau > b.max || b.intrus > b.intrusMax) return;
+      b.declencheurEtat = true;
+      b.trapdoor.ouvrir();
+    });
   }

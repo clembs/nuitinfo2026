@@ -1,4 +1,4 @@
-  /** @file Commandes, chargement des niveaux, boucle et API publique. */
+/** @file Commandes, chargement des niveaux, boucle et API publique. */
   /* ==========================================================================
      ==== 12. CLAVIER ET SOURIS
      ========================================================================== */
@@ -184,6 +184,8 @@
     N.couleursCrayons.forEach(function (ci) { N.encre[ci].traits = 0; N.encre[ci].longueur = 0; });
     N.poussables.forEach(function (p) { p.ox = 0; p.oy = 0; p.el.style.translate = p.translateOrigine; p.el.classList.remove('pingu-bloque'); });
     N.solides.forEach(function (s) { s.actif = s.actifInitial; if (s.el) s.el.classList.remove('pingu-inactif'); });
+    N.trappes.forEach(function (t) { t.fermer(); });
+    N.declencheurs.forEach(function (b) { b.declencheurEtat = false; });
     Phys.vent = 0; Phys.ventZone = null; N.ventZone = null; Phys.echelleGravite = 1;
     N.interactifs.forEach(function (it) {
       it.etat = false; it.el.classList.remove('pingu-enfonce');

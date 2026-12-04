@@ -43,10 +43,16 @@
   // Boîtes : une couleur, une taille, et le niveau de remplissage visé (min / max),
   // en px depuis le fond intérieur (ou en %). intrusMax : lettres d'une autre couleur tolérées.
   boites: [
-    { id: 'boite-rouge', couleur: 'rouge', ancre: '#article', fx: 1, fy: 1, dx: -170, dy: -250,
-      largeur: 190, hauteur: 230, min: 100, max: 200, intrusMax: 15 },
-    { id: 'boite-bleue', couleur: 'bleu', ancre: '#article', fx: 1, fy: 1, dx: 120, dy: -250,
-      largeur: 190, hauteur: 200, min: 50, max: 130, intrusMax: 10 }
+    { type: 'trigger', id: 'boite-rouge', couleur: 'rouge', ancre: '#article', fx: 1, fy: 1, dx: -170, dy: -250,
+      largeur: 190, hauteur: 230, min: 100, max: 200, intrusMax: 15, trapdoorId: 'trappe-bleue' },
+    { type: 'trapdoor', id: 'boite-bleue', couleur: 'bleu', ancre: '#article', fx: 1, fy: 1, dx: 120, dy: -250,
+      largeur: 190, hauteur: 200, min: 50, max: 130, intrusMax: 10, trapdoorId: 'trappe-bleue' }
+  ],
+
+  trappes: [
+    { id: 'trappe-bleue', apparence: 'trappe', etiquette: 'Trappe', closed: true,
+      ancre: '@boite-bleue', fx: 0.5, fy: 0, origine: [0.5, 1], dy: -12,
+      largeur: '100%', hauteur: 14 }
   ],
 
   // Effets des éléments .interactif, reliés par leur attribut data-effet.

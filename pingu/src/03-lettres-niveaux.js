@@ -1,4 +1,4 @@
-  /** @file Extraction du texte et préparation des niveaux et objets de jeu. */
+/** @file Extraction du texte et préparation des niveaux et objets de jeu. */
   /* ==========================================================================
      ==== 4. LETTRES : EXTRACTION DU TEXTE DE LA PAGE
      Chaque caractère visible (hors espaces) du texte des éléments .tomber
@@ -267,7 +267,7 @@
     function ajouter(el) {
       if (el && el.isConnected && !vus.has(el)) { vus.add(el); elements.push(el); }
     }
-    [N.def.depart].concat(['boites', 'solides'].reduce(function (tous, cle) {
+    [N.def.depart].concat(['boites', 'trappes', 'solides'].reduce(function (tous, cle) {
       return tous.concat(N.def[cle] || []);
     }, [])).forEach(function (d) {
       if (d && d.ancre && d.ancre.charAt(0) !== '@') ajouter($1(d.ancre));
@@ -306,7 +306,7 @@
     injecterStylesCouleurs();
     N = {
       def: def, id: def.id || 'niveau', nom: def.nom || def.id || 'Niveau',
-      boites: [], solides: [], poussables: [], zones: [], boutonsPeinture: [], interactifs: [],
+      boites: [], solides: [], trappes: [], declencheurs: [], recepteurs: [], poussables: [], zones: [], boutonsPeinture: [], interactifs: [],
       objets: {}, traits: [], modifs: [], encre: {}, couleursCrayons: [], ventZone: null, reperes: []
     };
     J.monde = { w: docLargeur(), h: docHauteur() };
@@ -335,19 +335,47 @@
       var ci = PAL.index[d.couleur];
       if (ci == null) { avert('boîte de couleur inconnue : ' + d.couleur); return; }
       var b = {
-        type: 'boite', id: d.id || ('boite-' + (k + 1)), def: d, couleur: ci,
+        type: 'boite', genre: d.type || 'boite', id: d.id || ('boite-' + (k + 1)), def: d, couleur: ci,
         e: nombre(d.epaisseur, CONFIG.boites.epaisseurParoi),
         intrusMax: nombre(d.intrusMax, CONFIG.boites.intrusMax),
+        trapdoorId: d.trapdoorId || d.trappeId || null, declencheurEtat: false,
         niveau: 0, nb: 0, intrus: 0, ok: false, cols: null, murs: [{}, {}, {}]
       };
       N.boites.push(b); N.objets[b.id] = b;
       placerBoite(b);
+      if (b.genre === 'trigger') N.declencheurs.push(b);
+      if (b.genre === 'trapdoor') N.recepteurs.push(b);
+    });
+    (def.trappes || []).forEach(function (d, k) {
+      var t = {
+        type: 'jeu', genre: 'trapdoor', id: d.id || ('trappe-' + (k + 1)), def: d,
+        apparence: d.apparence || 'trappe', actifInitial: d.closed !== false && d.actif !== false
+      };
+      t.actif = t.actifInitial;
+      t.ouverte = !t.actif;
+      t.ouvrir = function () {
+        t.actif = false; t.ouverte = true;
+        if (t.el) t.el.classList.add('pingu-inactif');
+      };
+      t.fermer = function () {
+        t.actif = t.actifInitial; t.ouverte = !t.actif;
+        if (t.el) t.el.classList.remove('pingu-inactif');
+      };
+      N.trappes.push(t); N.solides.push(t); N.objets[t.id] = t;
+      placerSolideJeu(t);
     });
     (def.solides || []).forEach(function (d, k) {
       var s = { type: 'jeu', id: d.id || ('solide-' + (k + 1)), def: d, apparence: d.apparence || 'bloc', actifInitial: d.actif !== false };
       s.actif = s.actifInitial;
       N.solides.push(s); N.objets[s.id] = s;
       placerSolideJeu(s);
+    });
+
+    // Liaison explicite des conteneurs spécialisés aux objets Trapdoor.
+    N.declencheurs.concat(N.recepteurs).forEach(function (b) {
+      if (!b.trapdoorId) { avert('conteneur « ' + b.id + ' » sans trapdoorId'); return; }
+      b.trapdoor = N.objets[b.trapdoorId];
+      if (!b.trapdoor || b.trapdoor.genre !== 'trapdoor') avert('trappe inconnue « ' + b.trapdoorId + ' » pour le conteneur « ' + b.id + ' »');
     });
 
     // e) Éléments du site.
