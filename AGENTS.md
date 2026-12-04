@@ -2,7 +2,7 @@
 
 - **Language**: TypeScript
 - **Package Manager**: bun
-- **Add-ons**: prettier, eslint, vitest, enhanced-img, drizzle, sveltekit-adapter, experimental, ai-tools
+- **Add-ons**: prettier, eslint, drizzle, sveltekit-adapter, experimental, ai-tools
 
 ---
 
