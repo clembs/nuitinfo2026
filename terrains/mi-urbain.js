@@ -74,38 +74,56 @@ function terrainMiUrbain(ctx) {
   matSol.vertexColors = true;
   s.add(new THREE.Mesh(gSol, matSol));
 
-  // Chemins sinueux (courbes de Catmull-Rom), 5 m de large
-  const LARGEUR = 5;
+  // Chemins de terre battue (courbes de Catmull-Rom) : 2 allées de 5 m + sentiers secondaires de 1,8 m
+  const LARGEUR = 5, LSENT = 1.8;
+  const RF = arbreFiltre.rayon || 1.6, HF = arbreFiltre.hauteur || 3.6; // Poumon-Filtre : rayon du bac au sol, hauteur
+  const V3 = L => L.map(p => new THREE.Vector3(p[0], 0, p[1]));
   const courbes = [
-    new THREE.CatmullRomCurve3([[-80, 62], [-50, 40], [-22, 28], [0, 6], [0, 0], [22, -14], [45, -30], [62, -52], [80, -60]].map(p => new THREE.Vector3(p[0], 0, p[1]))),
-    new THREE.CatmullRomCurve3([[20, 82], [14, 55], [4, 28], [0, 0], [-10, -22], [-34, -40], [-48, -62], [-60, -80]].map(p => new THREE.Vector3(p[0], 0, p[1]))),
+    new THREE.CatmullRomCurve3(V3([[-80, 62], [-50, 40], [-22, 28], [0, 6], [0, 0], [22, -14], [45, -30], [62, -52], [80, -60]])),
+    new THREE.CatmullRomCurve3(V3([[20, 82], [14, 55], [4, 28], [0, 0], [-10, -22], [-34, -40], [-48, -62], [-60, -80]])),
   ];
-  const pts = courbes.map(c => c.getSpacedPoints(200));
-  const matChemin = pbr('asphalte', 1, 1, { couleur: 0xd8d4f0, repli: 0x6e6a7c, rugosite: 0.92, relief: 1.5 });
-  const matBord = pbr('beton', 1, 1, { couleur: 0xcfcfc8, repli: 0x9b9a96, relief: 1 });
-  // ruban le long d'une courbe : décalage latéral off, largeur w, hauteur y, UV (u : largeur/tuile, v : longueur/tuile)
-  const ruban = (P, off, w, y, m, tuile) => {
-    const pos = [], uv = [], idx = [];
+  const sentiers = [
+    [[-36, 34], [-32, 21], [-31, 9], [-35, -4], [-37, -20], [-33, -38]],   // de l'allée A à l'allée B, le long de la rive est de l'étang
+    [[-6, -13], [-15, -8], [-24, -2], [-31, 5]],                           // du carrefour sud vers l'étang
+    [[11, 46], [24, 32], [34, 12], [40, -8], [44, -28]],                   // est : de l'allée B à l'allée A
+  ].map(L => new THREE.CatmullRomCurve3(V3(L)));
+  // pts[0], pts[1] : allées principales ; pts[2..] : sentiers
+  const pts = courbes.map(c => c.getSpacedPoints(200)).concat(sentiers.map(c => c.getSpacedPoints(Math.ceil(c.getLength() / 1.2))));
+  const ETANG = { x: -42, z: 6, r: 8 };
+  const horsEtang = (x, z, m) => Math.hypot(x - ETANG.x, z - ETANG.z) > ETANG.r + m;
+  // terre battue brun clair (la texture est sombre : teinte > 1) et ornières plus foncées
+  const matTerre = pbr('terre', 1, 1, { repli: 0xb89a70, rugosite: 1, relief: 1.6 });
+  if (matTerre.map) matTerre.color.setRGB(1.75, 1.5, 1.2);
+  const matOrn = pbr('terre', 1, 1, { repli: 0x8a6c4c, rugosite: 1, relief: 2.4 });
+  if (matOrn.map) matOrn.color.setRGB(1.05, 0.88, 0.72);
+  matOrn.opacity = 0.75;
+  // bande posée sur l'herbe le long d'une courbe : décalage off, largeur w, hauteur y ; bords irréguliers (irr) fondus par alpha de sommet
+  const bande = (P, off, w, y, m, tuile, irr) => {
+    const pos = [], uv = [], cs = [], idx = [], K = [[-1, 0], [-0.62, 1], [0.62, 1], [1, 0]], ph = Math.random() * 100;
     let dist = 0;
     P.forEach((p, i) => {
       const q = P[Math.min(i + 1, P.length - 1)], r = P[Math.max(i - 1, 0)];
       const tx = q.x - r.x, tz = q.z - r.z, l = Math.hypot(tx, tz) || 1;
-      const ux = -tz / l, uz = tx / l;
       if (i) dist += Math.hypot(p.x - P[i - 1].x, p.z - P[i - 1].z);
-      const cx = p.x + ux * off, cz = p.z + uz * off;
-      pos.push(cx + ux * w / 2, y, cz + uz * w / 2, cx - ux * w / 2, y, cz - uz * w / 2);
-      uv.push(0, dist / tuile, w / tuile, dist / tuile);
-      if (i < P.length - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      K.forEach(([k, a], j) => {
+        const n = irr * (0.6 * Math.sin(dist * 0.9 + ph + j * 2.1) + 0.4 * Math.sin(dist * 2.3 + ph * 1.7 + j * 3.7));
+        const o = off + k * w / 2 * (1 + n);
+        pos.push(p.x - tz / l * o, y, p.z + tx / l * o); uv.push((k + 1) * w / 2 / tuile, dist / tuile); cs.push(1, 1, 1, a);
+      });
+      if (i) for (let j = 0; j < 3; j++) { const p0 = (i - 1) * 4 + j, n0 = i * 4 + j; idx.push(p0, p0 + 1, n0, p0 + 1, n0 + 1, n0); }
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 4));
     g.setIndex(idx); g.computeVertexNormals();
+    m.vertexColors = true; m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2;
     const mesh = new THREE.Mesh(g, m); s.add(mesh); return mesh;
   };
-  courbes.forEach((c, k) => {
-    ruban(pts[k], 0, LARGEUR, 0.04 + k * 0.005, matChemin, 4);
-    [-1, 1].forEach(sg => ruban(pts[k], sg * (LARGEUR / 2 + 0.1), 0.35, 0.06 + k * 0.005, matBord, 1.2));
+  pts.forEach((P, k) => {
+    const w = k < 2 ? LARGEUR : LSENT;
+    bande(P, 0, w * 1.15, 0.04 + k * 0.003, matTerre, 3, k < 2 ? 0.12 : 0.2);
+    if (k < 2) [-1, 1].forEach(sg => bande(P, sg * w * 0.22, w * 0.16, 0.06 + k * 0.003, matOrn, 1.5, 0.25)); // légères ornières
   });
   const distChemin = (x, z) => {
     let d = 1e9;
@@ -113,19 +131,26 @@ function terrainMiUrbain(ctx) {
     return d;
   };
 
-  // Poumon-Filtre : un au carrefour (lisible), un second le long du chemin B
-  const posFiltres = [[8, 7]];
-  const pB = pts[1][150];
-  posFiltres.push([pB.x + 8, pB.z + 2]);
-  const libre = (x, z, r) => posFiltres.every(f => Math.hypot(f[0] - x, f[1] - z) > r);
+  // Poumon-Filtre : bac au sol de rayon RF ; centre à plus de RF + 2 m de tout bord de chemin, hors étang, hors spawn
+  const posFiltres = [];
+  const placerFiltre = (x0, z0) => {
+    for (let r = 0; r < 60; r++) for (let k = 0; k < 24; k++) {
+      const x = x0 + Math.cos(k * 0.2618) * r, z = z0 + Math.sin(k * 0.2618) * r;
+      if (Math.abs(x) < RAYON - RF - 4 && Math.abs(z) < RAYON - RF - 4 && distChemin(x, z) > RF + 2 + LARGEUR * 0.58 + 1.2 && horsEtang(x, z, RF + 4)
+        && Math.hypot(x - 2, z - 22) > RF + 4 && posFiltres.every(f => Math.hypot(f[0] - x, f[1] - z) > 4 * RF)) return [x, z];
+    }
+    return [x0, z0];
+  };
+  posFiltres.push(placerFiltre(12, 2));     // devant le spawn (2, 22), à ~20-25 m, dans la clairière du carrefour
+  posFiltres.push(placerFiltre(-18, -46));  // au sud-ouest, entre l'allée B et le sentier de l'étang
+  // libre : à plus de RF + r du centre de chaque Poumon-Filtre
+  const libre = (x, z, r) => posFiltres.every(f => Math.hypot(f[0] - x, f[1] - z) > RF + r);
   posFiltres.forEach(([x, z]) => {
     arbres.push(arbreFiltre(x, z, s));
-    obstacles.push({ x, z, w: 1.7, d: 1.7 });
+    obstacles.push({ x, z, w: RF + 0.1, d: RF + 0.1 });
   });
 
   // Étang réfléchissant
-  const ETANG = { x: -42, z: 6, r: 8 };
-  const horsEtang = (x, z, m) => Math.hypot(x - ETANG.x, z - ETANG.z) > ETANG.r + m;
   const bon = (x, z, dc, r) => Math.abs(x) < RAYON && Math.abs(z) < RAYON && distChemin(x, z) >= dc && libre(x, z, r) && horsEtang(x, z, 2) && Math.hypot(x - 2, z - 22) > 6;
   const tirer = (dc, r, essais = 400) => { for (let i = 0; i < essais; i++) { const x = alea(-RAYON, RAYON), z = alea(-RAYON, RAYON); if (bon(x, z, dc, r)) return { x, z }; } return null; };
 
@@ -144,7 +169,7 @@ function terrainMiUrbain(ctx) {
   let essais = 0;
   while (arbresPos.length < NB && essais++ < 6000) {
     const x = alea(-RAYON - 8, RAYON + 8), z = alea(-RAYON - 8, RAYON + 8);
-    if (distChemin(x, z) < 5.5 || !libre(x, z, 11) || Math.hypot(x - 2, z - 2) < 14 || !horsEtang(x, z, 3)) continue;
+    if (distChemin(x, z) < 5.5 || !libre(x, z, 10) || Math.hypot(x - 2, z - 2) < 14 || !horsEtang(x, z, 3)) continue;
     if (arbresPos.some(a => Math.hypot(a.x - x, a.z - z) < 4)) continue;
     arbresPos.push({ x, z, pin: Math.random() < 0.5, h: alea(0.8, 1.4) });
   }
@@ -192,7 +217,7 @@ function terrainMiUrbain(ctx) {
     const sg = k ? -1 : 1, d = 3.3 * sg;
     lampes.push({ x: p.x - (q.z - p.z) / l * d, z: p.z + (q.x - p.x) / l * d });
   } });
-  const lampesOk = lampes.filter(l => libre(l.x, l.z, 4) && Math.abs(l.x) < RAYON && Math.abs(l.z) < RAYON);
+  const lampesOk = lampes.filter(l => libre(l.x, l.z, 2.5) && Math.abs(l.x) < RAYON && Math.abs(l.z) < RAYON);
   const matNoir = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.4, metalness: 0.7 });
   const poteaux = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.12, 4, 8), matNoir, lampesOk.length);
   const socles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.26, 0.5, 8), matNoir, lampesOk.length);
@@ -210,12 +235,14 @@ function terrainMiUrbain(ctx) {
 
   // Bancs : planches en bois + armature métal
   const bancsPos = [];
-  [[0, 40], [1, 70], [0, 150], [1, 110], [0, 95], [0, 20], [1, 25], [0, 170], [1, 160], [0, 70], [1, 90], [0, 185], [1, 185]].forEach(([k, i]) => {
-    const p = pts[k][i], q = pts[k][i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+  // allées : indice du point ; sentiers (k >= 2) : fraction de la longueur (bancs au bord de l'étang et le long des sentiers)
+  [[0, 40], [1, 70], [0, 150], [1, 110], [0, 95], [0, 20], [1, 25], [0, 170], [1, 160], [0, 70], [1, 90], [0, 185], [1, 185], [2, 0.38], [2, 0.5], [2, 0.62], [3, 0.6], [4, 0.3], [4, 0.7]].forEach(([k, i]) => {
+    if (k > 1) i = (i * (pts[k].length - 2)) | 0;
+    const p = pts[k][i], q = pts[k][i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, o = k > 1 ? 2.1 : 3.3;
     const nx = -(q.z - p.z) / l, nz = (q.x - p.x) / l;
-    bancsPos.push({ x: p.x + nx * 3.3, z: p.z + nz * 3.3, a: Math.atan2(q.x - p.x, q.z - p.z) + Math.PI / 2 });
+    bancsPos.push({ x: p.x + nx * o, z: p.z + nz * o, a: Math.atan2(q.x - p.x, q.z - p.z) + Math.PI / 2 });
   });
-  const bancsOk = bancsPos.filter(b => libre(b.x, b.z, 4) && Math.abs(b.x) < RAYON && Math.abs(b.z) < RAYON);
+  const bancsOk = bancsPos.filter(b => libre(b.x, b.z, 3) && horsEtang(b.x, b.z, 2) && Math.abs(b.x) < RAYON && Math.abs(b.z) < RAYON);
   const matBois = pbr('bois', 2, 1, { couleur: 0xe0b890, repli: 0x8a5a30, rugosite: 0.85, relief: 1.5 });
   const matMetal = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.45, metalness: 0.8 });
   const sieges = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, 0.1, 0.5), matBois, bancsOk.length);
@@ -238,7 +265,7 @@ function terrainMiUrbain(ctx) {
 
   // Poubelles de parc (près des bancs) et panneaux
   const matPoub = new THREE.MeshStandardMaterial({ color: 0x2f4a38, roughness: 0.5, metalness: 0.5 });
-  const poubs = bancsOk.map(b => ({ x: b.x + Math.cos(b.a) * 1.6, z: b.z - Math.sin(b.a) * 1.6 })).filter(p => horsEtang(p.x, p.z, 1) && libre(p.x, p.z, 3));
+  const poubs = bancsOk.map(b => ({ x: b.x + Math.cos(b.a) * 1.6, z: b.z - Math.sin(b.a) * 1.6 })).filter(p => horsEtang(p.x, p.z, 1) && libre(p.x, p.z, 2.5));
   const corps = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.26, 0.22, 0.8, 10), matPoub, poubs.length);
   const couvercles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.29, 0.29, 0.06, 10), matNoir, poubs.length);
   poubs.forEach((p, i) => {
@@ -251,7 +278,7 @@ function terrainMiUrbain(ctx) {
   [[0, 60], [1, 40], [0, 125], [1, 130]].forEach(([k, i]) => {
     const p = pts[k][i], q = pts[k][i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
     const x = p.x + (q.z - p.z) / l * 3.2, z = p.z - (q.x - p.x) / l * 3.2;
-    if (libre(x, z, 4) && horsEtang(x, z, 1) && Math.abs(x) < RAYON && Math.abs(z) < RAYON) sigs.push({ x, z, a: Math.atan2(q.x - p.x, q.z - p.z) });
+    if (libre(x, z, 2.5) && horsEtang(x, z, 1) && Math.abs(x) < RAYON && Math.abs(z) < RAYON) sigs.push({ x, z, a: Math.atan2(q.x - p.x, q.z - p.z) });
   });
   const matPanneau = new THREE.MeshStandardMaterial({ color: 0x2d6a46, roughness: 0.5, metalness: 0.2, emissive: 0x0a2a18, emissiveIntensity: 0.2 });
   const potPan = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.04, 0.04, 2, 6), matNoir, sigs.length);
@@ -269,7 +296,7 @@ function terrainMiUrbain(ctx) {
     const o = 3.6;
     const a = { x: p.x - (q.z - p.z) / l * o, z: p.z + (q.x - p.x) / l * o };
     const b = { x: q.x - (q.z - p.z) / l * o, z: q.z + (q.x - p.x) / l * o };
-    if (libre(a.x, a.z, 5) && Math.abs(a.x) < RAYON && Math.abs(a.z) < RAYON && !(i > 85 && i < 120)) fp.push([a, b]);
+    if (libre(a.x, a.z, 3) && libre(b.x, b.z, 3) && Math.abs(a.x) < RAYON && Math.abs(a.z) < RAYON && !(i > 85 && i < 120)) fp.push([a, b]);
   }
   const matRondin = pbr('ecorce', 1, 1, { couleur: 0xd8b890, repli: 0x6b4a2a, relief: 2 });
   const poteauxC = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 6), matRondin, fp.length);
@@ -305,7 +332,7 @@ function terrainMiUrbain(ctx) {
     let n = 0;
     for (let i = 0; i < NT * 3 && n < NT; i++) {
       const x = alea(-RAYON - 5, RAYON + 5), z = alea(-RAYON - 5, RAYON + 5);
-      if (distChemin(x, z) < 3.4 || !horsEtang(x, z, 0.5) || !libre(x, z, 2.5)) continue;
+      if (distChemin(x, z) < 3.4 || !horsEtang(x, z, 0.5) || !libre(x, z, 0.3)) continue;
       const sc = alea(0.8, 2.1);
       poser(touffes, n, x, 0, z, sc, sc * alea(0.8, 1.6), sc, 0, alea(0, 6.28), 0);
       touffes.setColorAt(n++, col.setHSL(alea(0.2, 0.28), alea(0.45, 0.7), alea(0.55, 0.9)));
@@ -319,7 +346,7 @@ function terrainMiUrbain(ctx) {
     let n = 0;
     for (let i = 0; i < NBU * 6 && n < NBU; i++) {
       const x = alea(-RAYON, RAYON), z = alea(-RAYON, RAYON);
-      if (distChemin(x, z) < 4 || !libre(x, z, 3) || !horsEtang(x, z, 1.5) || Math.hypot(x - 2, z - 22) < 5) continue;
+      if (distChemin(x, z) < 4 || !libre(x, z, 2.5) || !horsEtang(x, z, 1.5) || Math.hypot(x - 2, z - 22) < 5) continue;
       const r = alea(0.5, 1.2);
       poser(bu, n, x, r * 0.35, z, r * 1.3, r * 0.75, r * 1.1, 0, alea(0, 6.28), 0);
       bu.setColorAt(n, col.setHex(vertsFeu[(Math.random() * vertsFeu.length) | 0]).multiplyScalar(kc * 0.8));
@@ -368,7 +395,7 @@ function terrainMiUrbain(ctx) {
   // Rochers de Manhattan : schiste gris, blocs aplatis, quelques gros affleurements
   {
     const gros = [], petits = [];
-    for (let i = 0; i < 5; i++) { const p = tirer(5, 4, 600); if (p) gros.push({ ...p, r: alea(1.6, 2.6) }); }
+    for (let i = 0; i < 5; i++) { const p = tirer(5, 6, 600); if (p) gros.push({ ...p, r: alea(1.6, 2.6) }); }
     for (let i = 0; i < 26; i++) { const p = tirer(3.5, 3, 300); if (p) petits.push({ ...p, r: alea(0.25, 0.7) }); }
     for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.28 + alea(-0.1, 0.1); petits.push({ x: ETANG.x + Math.cos(a) * (ETANG.r + 0.6), z: ETANG.z + Math.sin(a) * (ETANG.r + 0.6), r: alea(0.35, 0.7) }); }
     const rg = inst(new THREE.DodecahedronGeometry(1, 0), pbr('beton', 2, 2, { couleur: 0x8a8e96, repli: 0x777a80, rugosite: 0.95, relief: 3 }), gros.length);
@@ -404,7 +431,7 @@ function terrainMiUrbain(ctx) {
     const ob = (x, z, w, d) => obstacles.push({ x, z, w, d });
     const loc = (cx, cz, ry, lx, lz) => [cx + lx * Math.cos(ry) + lz * Math.sin(ry), cz - lx * Math.sin(ry) + lz * Math.cos(ry)];
     const libreO = (x, z, r) => !obstacles.some(o => Math.abs(o.x - x) < o.w + r && Math.abs(o.z - z) < o.d + r);
-    const bonB = (x, z, r) => Math.abs(x) < RAYON - 1.5 && Math.abs(z) < RAYON - 1.5 && libre(x, z, 6.5) && horsEtang(x, z, 2) && Math.hypot(x - 2, z - 22) > 5 && libreO(x, z, r);
+    const bonB = (x, z, r) => Math.abs(x) < RAYON - 1.5 && Math.abs(z) < RAYON - 1.5 && libre(x, z, 2.5 + r) && horsEtang(x, z, 2) && Math.hypot(x - 2, z - 22) > 5 && libreO(x, z, r);
     // emplacement au bord d'un chemin (off m de l'axe, largeur libre du chemin intacte) ; f = angle vers le chemin
     const bord = (off, r) => {
       for (let n = 0; n < 400; n++) {
@@ -446,14 +473,6 @@ function terrainMiUrbain(ctx) {
       mVelo.polygonOffset = true; mVelo.polygonOffsetFactor = -4; mVelo.polygonOffsetUnits = -4;
       const pv = lot(gP, mVelo);
       for (let z = -80; z <= 80; z += 40) pv(80.85, 0.08, z, 0.9, 1, 1.8, 0);
-      // piste cyclable peinte dans le parc : bande verte sur chaque chemin (côté bord, hors axe des cyclistes)
-      const mCycle = pbr('asphalte', 1, 1, { couleur: 0x58b070, repli: 0x2f8a55, rugosite: 0.9, relief: 1 });
-      mCycle.polygonOffset = true; mCycle.polygonOffsetFactor = -3; mCycle.polygonOffsetUnits = -3;
-      ruban(pts[0], -1.55, 1.1, 0.055, mCycle, 4); ruban(pts[1], 1.55, 1.1, 0.06, mCycle, 4);
-      [[0, 30], [0, 100], [0, 165], [1, 35], [1, 105], [1, 160]].forEach(([k, i]) => {
-        const p = pts[k][i], q = pts[k][i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, o = k ? 1.55 : -1.55;
-        pv(p.x - (q.z - p.z) / l * o, 0.085, p.z + (q.x - p.x) / l * o, 0.8, 1, 1.6, Math.atan2(q.x - p.x, q.z - p.z) + Math.PI);
-      });
     }
 
     // --- Voitures sur la route (ctx.voiture) : omises si les modèles ne sont pas chargés ---
@@ -833,7 +852,7 @@ function terrainMiUrbain(ctx) {
         if ((pause -= dt) <= 0) {
           pause = alea(1, 4);
           const nx = g.position.x + alea(-7, 7), nz = g.position.z + alea(-7, 7);
-          if (Math.abs(nx) < RAYON && Math.abs(nz) < RAYON && distChemin(nx, nz) > 2.5 && horsEtang(nx, nz, 1)) { tx = nx; tz = nz; }
+          if (Math.abs(nx) < RAYON && Math.abs(nz) < RAYON && distChemin(nx, nz) > 2.5 && horsEtang(nx, nz, 1) && libre(nx, nz, 1)) { tx = nx; tz = nz; }
         }
         return;
       }
@@ -850,7 +869,7 @@ function terrainMiUrbain(ctx) {
   mobiles.push(...foule(12, { x0: -60, x1: 60, z0: -60, z1: 60 }, s, {
     vitesse: [1.2, 3.2],
     couleurs: [0xd04a4a, 0x3a6ab0, 0xe0c040, 0x3a3a3a, 0x4aa070, 0xf0f0f0],
-    evitePos: posFiltres.map(f => ({ x: f[0], z: f[1], r: 2.2 })),
+    evitePos: posFiltres.map(f => ({ x: f[0], z: f[1], r: RF + 1 })),
   }));
 
   // Cyclistes suivant les chemins
@@ -908,9 +927,9 @@ function terrainMiUrbain(ctx) {
     };
     const f0 = posFiltres[0], f1 = posFiltres[1];
     borne(...pres(0, 0, 4.5), 'air', 'AIR DU PARC · PM2.5');                          // carrefour
-    borne(...pres(f0[0], f0[1], 3), 'pub', 'POUMON-FILTRE · A');
+    borne(...pres(f0[0], f0[1], RF + 2.5), 'pub', 'POUMON-FILTRE · A');
     borne(...pres(ETANG.x, ETANG.z, ETANG.r + 1.5), 'air', 'ÉTANG · AIR FRAIS');       // sur la berge, côté chemin
-    borne(...pres(f1[0], f1[1], 3), 'air', 'POUMON-FILTRE · B');
+    borne(...pres(f1[0], f1[1], RF + 2.5), 'air', 'POUMON-FILTRE · B');
   }
 
   return {

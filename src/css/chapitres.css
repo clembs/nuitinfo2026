@@ -1,0 +1,16 @@
+  /* chapitres numérotés façon récit éditorial */
+  #chap { position:fixed; left:20px; top:108px; width:min(640px,calc(100vw - 40px)); padding:1rem 1.2rem; background:rgba(246,244,239,.8); pointer-events:none; }
+  #chap h2 { margin:.4rem 0 .8rem; font-size:clamp(2.4rem,6.5vw,5.4rem); line-height:.98; font-weight:200; letter-spacing:-.03em; }
+  #chap h2 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; color:var(--teal); }
+  #chap p { max-width:36ch; margin:0 0 1.1rem; color:var(--gris); font-size:1rem; }
+  #stat { display:flex; align-items:baseline; gap:.8rem; }
+  #stat b { font-size:clamp(2.4rem,5vw,4rem); font-weight:200; color:var(--teal); line-height:1; }
+  #stat span { color:var(--gris); }
+  #pager { margin-top:1rem; font-variant-numeric:tabular-nums; }
+  #index { position:fixed; right:20px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.5rem; }
+  #index button { width:2.4rem; height:2.4rem; border-radius:50%; border:1px solid var(--ligne); background:var(--blanc); font-size:.75rem; color:var(--encre); }
+  #index button:hover { border-color:var(--teal); }
+  #index button[aria-current="true"] { background:var(--teal); border-color:var(--teal); color:#fff; }
+  body.focus #chap, body.focus #index { display:none; }
+  @media (max-width:760px) { #chap { top:150px; } #index { top:auto; bottom:20px; right:20px; transform:none; flex-direction:row; } }
+

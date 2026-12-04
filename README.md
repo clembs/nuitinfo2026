@@ -46,7 +46,7 @@ Commandes : ZQSD / WASD pour marcher, Maj pour courir, caméra verrouillée derr
 
 Réalisme : textures procédurales avec relief (`terrains/textures.js`), ombres douces autour du joueur, smog et fumées pilotés par le PM2.5 en direct. Dans la ville du futur (2046), des écrans affichent la qualité de l'air et des slogans ; l'arbre porte trois écrans qui montrent ses mesures en direct.
 
-Autres ajouts : musée plus réaliste (marbre, dôme en verre et acier, tableaux, bancs), bouton rouge sur le socle qui s'enfonce quand on simule un dépassement (clic sur le bouton 3D ou sur celui de l'interface), caméra orbitale à la souris dans les simulations (clic gauche + glisser), personnages Mixamo animés en PNJ, vraies voitures, et une vue « Fonctionnement interne » (coupe animée des 10 composants et du circuit de recyclage de l'air, source dans `ui/interne.html`).
+Autres ajouts : musée plus réaliste (marbre, dôme en verre et acier, tableaux, bancs), bouton rouge sur le socle qui s'enfonce quand on simule un dépassement (clic sur le bouton 3D ou sur celui de l'interface), caméra orbitale à la souris dans les simulations (clic gauche + glisser), personnages Mixamo animés en PNJ, vraies voitures, et une vue « Fonctionnement interne » (coupe animée des 10 composants et du circuit de recyclage de l'air, source dans `src/html/interne.html`, `src/css/interne.css` et `src/js/12-interne.js`).
 
 Le code des terrains est dans `terrains/` (un fichier par terrain, `CONTRAT.md` décrit l'interface) puis copié dans `index.html`.
 
@@ -91,3 +91,26 @@ Une première version de la page, **HygroVitrine 2046** (humidité d'une vitrine
 - Régler à l'œil le trajet de caméra (`keyframes` du trajet) et la vitesse des ventilateurs.
 - Ajouter de petites particules 3D autour de l'arbre en plus de la brume.
 - Rendre la page 100 % hors ligne en copiant three.js, GSAP et Lenis dans le fichier.
+
+## Brancher sur le site général du musée
+
+La page est autonome (un seul `index.html`, modèles inclus ; seul three.js vient d'un CDN).
+
+1. Copier `index.html` dans le site statique, par exemple `poumon-filtre/index.html`.
+2. Ajouter dans le site du musée un lien d'entrée : `<a href="poumon-filtre/index.html?retour=../index.html">Visiter le Poumon-Filtre urbain →</a>`.
+3. Le bouton « ← Site du musée » de l'en-tête renvoie vers `?retour=`, sinon vers `vignette/exemple.html`.
+
+Si le site doit rester sur une seule page, on peut aussi l'afficher en `<iframe src="poumon-filtre/index.html" allow="autoplay" style="width:100%;height:100vh;border:0">`.
+
+## Organisation du code
+
+Le livrable reste un seul `index.html` qui s'ouvre en double-clic : Chrome bloque les modules JS chargés depuis un fichier local (`file://`), donc les sources sont rassemblées par un petit script.
+
+- `src/index.html` : gabarit de la page (HTML) avec des directives `@inclure`.
+- `src/css/` : styles par zone (barre du haut, cartel, mesures, chapitres, finitions, mini-jeu, vue interne, son).
+- `src/html/interne.html` : la vue « Fonctionnement interne ».
+- `src/js/` : le code, dans l'ordre d'exécution (`01-base` → `13-lien-retour` : scène, écrans vivants, visite au scroll, simulation de l'air, moteur et personnage, PNJ, voitures, mondes jouables, boucle de rendu, sons, vue interne).
+- `terrains/` : les trois terrains, la foule et les textures (contrat dans `terrains/CONTRAT.md`).
+- Modèles : `musee.glb`, `perso.glb`, `idle.glb`, `npc/`, `vehicules/`, inclus en base64 par `@glb(...)` / `@glbs(...)`.
+
+Après toute modification : `node build.js` (régénère `index.html` et `vignette/poumon-vignette.js`, vérifie la syntaxe). Ne pas modifier `index.html` à la main.

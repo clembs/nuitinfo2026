@@ -43,9 +43,10 @@ function terrainPasUrbain(ctx) {
     g.strokeStyle = 'rgba(40,80,120,0.25)'; g.lineWidth = 1; for (let y = 0; y < n; y += 6) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= n; x += 16) g.lineTo(x, y + Math.sin(x * 0.2 + y) * 1.5); g.stroke(); }
   }, true);
 
-  // Clairières du Poumon-Filtre (légèrement surélevées)
-  const filtres = [{ x: 4, z: -10, r: 9 }, { x: -25, z: 20, r: 7 }];
-  const bosse = (x, z) => { let m = 0; for (const f of filtres) m = Math.max(m, 0.25 * sm(f.r, f.r * 0.35, Math.hypot(x - f.x, z - f.z))); return m; };
+  // Clairières du Poumon-Filtre (buttes légèrement surélevées, sommet plat sous tout le bac de rayon RF)
+  const RF = arbreFiltre.rayon || 1.6, HF = arbreFiltre.hauteur || 3.6;
+  const filtres = [{ x: 8, z: 11, r: RF + 5 }, { x: -25, z: 23, r: RF + 4.5 }];   // le premier à ~28 m devant le spawn (0, 38)
+  const bosse = (x, z) => { let m = 0; for (const f of filtres) m = Math.max(m, 0.25 * sm(f.r, RF + 0.5, Math.hypot(x - f.x, z - f.z))); return m; };
   // Terrain presque plat dans la zone jouable, collines au-delà (adoucies au bord du monde)
   const H = (x, z) => {
     const r = Math.hypot(x, z);
@@ -127,7 +128,7 @@ function terrainPasUrbain(ctx) {
   const BORD = [[-1, 0], [-0.72, 1], [0.72, 1], [1, 0]];
   const terre = pbr('terre', 1, 1, { rugosite: 1, relief: 1.6, repli: 0x9a7a52 }); ton(terre, 1.6, 1.5, 1.4);
   const orniere = pbr('terre', 1, 1, { rugosite: 1, relief: 2.4, repli: 0x6a5238 }); ton(orniere, 0.9, 0.8, 0.75);
-  const chemins = [courbe([[0, 40], [-5, 24], [-2, 8], [3, -2], [4, -9]], 30), courbe([[-4, 22], [-12, 14], [-18, 0], [-22, -14], [-26, -20]], 24), courbe([[-8, 18], [-16, 21], [-23, 20]], 10)];
+  const chemins = [courbe([[0, 40], [-5, 24], [-2, 8], [3, -2], [4, -9]], 30), courbe([[-4, 22], [-12, 14], [-18, 0], [-22, -14], [-26, -20]], 24), courbe([[-8, 18], [-12, 20], [-16, 21]], 8)];
   const largs = [2.2, 1.8, 1.4];
   chemins.forEach((pts, i) => {
     bande(pts, largs[i], terre, 0.05, BORD, largs[i]);
@@ -167,21 +168,23 @@ function terrainPasUrbain(ctx) {
 
   // Poumon-Filtre
   filtres.forEach(f => {
-    const a = arbreFiltre(f.x, f.z, s); a.position.y = bosse(f.x, f.z);
-    arbres.push(a); obstacles.push({ x: f.x, z: f.z, w: 1.7, d: 1.7 });
+    // posé au point le plus bas du sol sous le bac : aucun bord ne flotte
+    let y = H(f.x, f.z); for (let k = 0; k < 16; k++) y = Math.min(y, H(f.x + Math.cos(k * 0.3927) * RF, f.z + Math.sin(k * 0.3927) * RF));
+    const a = arbreFiltre(f.x, f.z, s); a.position.y = y;
+    arbres.push(a); obstacles.push({ x: f.x, z: f.z, w: RF + 0.1, d: RF + 0.1 });
   });
 
   // Zones à garder dégagées (cercles)
-  const garde = [[0, 32, 6], [4, -10, 10], [-25, 20, 8], [-27, -24, 9], [-26, 3, 14], [-18, -18, 6], [-2, 8, 4], [-10, 17, 5], [-20, -5, 4],
+  const garde = [[0, 32, 6], ...filtres.map(f => [f.x, f.z, RF + 7]), [-27, -24, 9], [-26, 3, 14], [-18, -18, 6], [-2, 8, 4], [-10, 17, 5], [-20, -5, 4],
     [MARE.x, MARE.z, 7], [27, 16, 3], [31, 9, 3], [40, -30, 2.5], [40, -18, 2.5], [40, -6, 2.5], [-21, -27, 3]];
   const libre = (x, z, m = 0) => garde.every(g => Math.hypot(x - g[0], z - g[1]) > g[2] + m);
-  const surChemin = (x, z, m = 0) => chemins.some(c => c.some(q => Math.hypot(x - q[0], z - q[1]) < 1.6 + m)) || ruisseau.some(q => Math.hypot(x - q[0], z - q[1]) < 1.4 + m) || Math.hypot(x - MARE.x, z - MARE.z) < MARE.r * 1.3;
+  const surChemin = (x, z, m = 0) => chemins.some(c => c.some(q => Math.hypot(x - q[0], z - q[1]) < 1.6 + m)) || ruisseau.some(q => Math.hypot(x - q[0], z - q[1]) < 1.4 + m) || Math.hypot(x - MARE.x, z - MARE.z) < MARE.r * 1.3 || filtres.some(f => Math.hypot(x - f.x, z - f.z) < RF + 0.5 + m);
 
   // Ombres factices (disques doux) : arbres, grange, Poumon-Filtre ; décalées à l'opposé du soleil
   const ombres = [];
   const discG = new THREE.CircleGeometry(1, 16); discG.rotateX(-Math.PI / 2);
   const ombreMat = new THREE.MeshBasicMaterial({ map: texOmbre, color: 0x000000, transparent: true, opacity: texOmbre ? 0.6 : 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-  filtres.forEach(f => ombres.push([f.x - 1, f.z - 0.6, 3.6, 3.6]));
+  filtres.forEach(f => ombres.push([f.x - 0.06 * HF, f.z - 0.04 * HF, RF * 2.25, RF * 2.25]));
 
   // Arbres : troncs en écorce + feuillus texturés en plusieurs teintes (InstancedMesh, 2 draw calls)
   {

@@ -113,3 +113,4 @@ function sonUI(type) {                                   // bruits d'interface :
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (son.actif) sonInit(); }, { capture: true }));   // démarrage au premier geste
   document.addEventListener('visibilitychange', () => { if (!son.ctx) return; if (document.hidden) son.ctx.suspend(); else if (son.actif) son.ctx.resume(); });
 }
+

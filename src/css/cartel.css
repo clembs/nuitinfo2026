@@ -1,0 +1,9 @@
+  /* cartel de l'œuvre */
+  #cartel { position:fixed; left:20px; bottom:20px; width:min(380px,calc(100vw - 40px)); padding:20px 22px; background:var(--blanc); border:1px solid var(--ligne); border-top:4px solid var(--teal); box-shadow:0 12px 32px rgba(0,0,0,.14); display:none; }
+  body.focus #cartel { display:block; }
+  #cartel h2 { margin:.35rem 0 0; font-size:1.55rem; font-weight:300; letter-spacing:-.01em; }
+  #cartel .sous { margin:.15rem 0 .8rem; color:var(--gris); }
+  #cartel dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:.45rem .9rem; font-size:.86rem; line-height:1.45; }
+  #cartel dt { color:var(--teal); font-weight:400; } #cartel dd { margin:0; }
+  #cartel .note { margin:.8rem 0 0; font-size:.75rem; color:var(--gris); border-top:1px solid var(--ligne); padding-top:.6rem; }
+

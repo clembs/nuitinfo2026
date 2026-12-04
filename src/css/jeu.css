@@ -1,0 +1,38 @@
+  /* mini-moteur : choix du terrain et HUD */
+  #choix { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:rgba(20,24,26,.55); backdrop-filter:blur(4px); padding:16px; }
+  #choix[hidden], #hud[hidden] { display:none; }
+  #choix .boite { background:var(--bg); border:1px solid var(--ligne); padding:28px; width:min(900px,100%); max-height:100%; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  #choix h2 { margin:.4rem 0 .6rem; font-size:clamp(1.8rem,5vw,2.8rem); font-weight:200; letter-spacing:-.02em; }
+  #choix h2 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; color:var(--teal); }
+  #choix p { color:var(--gris); margin:0 0 1.2rem; }
+  #choix .cartes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:1rem; }
+  #choix .carte { text-align:left; padding:18px; cursor:pointer; font:inherit; background:var(--blanc); border:1px solid var(--ligne); color:var(--encre); min-height:44px; transition:transform .2s, border-color .2s, box-shadow .2s; }
+  #choix .carte:hover { border-color:var(--teal); transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.12); }
+  #choix .carte b { display:block; font-size:1.4rem; font-weight:300; margin-bottom:.3rem; }
+  #choix .carte span { color:var(--gris); font-size:.88rem; line-height:1.4; display:block; }
+  #choix .carte .num { font-size:.75rem; letter-spacing:.12em; color:var(--teal); margin-bottom:.5rem; }
+  #choix .carte .amb { height:70px; margin:-18px -18px 12px; border-bottom:1px solid var(--ligne); }
+  #choix .tres .amb { background:linear-gradient(135deg,#3b1456,#b4237a 55%,#ff8a2b); }
+  #choix .mi .amb { background:linear-gradient(135deg,#2f6b3f,#7fb069 60%,#d9e8a8); }
+  #choix .pas .amb { background:linear-gradient(180deg,#8ecdf0,#d6eefb 55%,#9ccf6b 56%,#5fa14a); }
+  #choix .carte .pol { display:flex; align-items:center; gap:.5rem; margin-top:.7rem; font-size:.78rem; color:var(--encre); }
+  #choix .carte .pol i { flex:1; height:6px; background:var(--ligne); position:relative; }
+  #choix .carte .pol i::after { content:""; position:absolute; inset:0 auto 0 0; width:var(--p); background:var(--c); }
+  #choix .carte:focus-visible, #essayer:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+  #essayer { display:none; width:100%; min-height:52px; margin:.7rem 0 0; padding:.8rem 1rem; border:2px solid var(--teal); border-radius:4px; background:var(--teal); color:#fff; font:inherit; font-size:1rem; letter-spacing:.02em; cursor:pointer; transition:background .2s,color .2s; }
+  #essayer:hover { background:#fff; color:var(--teal); }
+  body.focus #essayer { display:block; }
+  #hud .aide { line-height:1.5; font-size:.82rem; }
+  #choix .lien { background:none; border:0; color:var(--gris); text-decoration:underline; padding:.4rem 0; }
+  #hud { position:fixed; left:20px; bottom:20px; z-index:20; width:min(340px,calc(100vw - 40px)); padding:16px 18px; background:var(--blanc); border:1px solid var(--ligne); border-top:4px solid var(--teal); box-shadow:0 12px 32px rgba(0,0,0,.18); }
+  #hud dl { margin:.6rem 0; display:grid; grid-template-columns:1fr auto; gap:.35rem .8rem; font-size:.88rem; }
+  #hud dt { color:var(--gris); } #hud dd { margin:0; font-weight:400; font-variant-numeric:tabular-nums; }
+  #hud .aide { margin:.4rem 0 .8rem; font-size:.78rem; color:var(--gris); }
+  body.jeu #scene { cursor:grab; touch-action:none; }
+  body.jeu #scene:active { cursor:grabbing; }
+  body.jeu #chap, body.jeu #index, body.jeu #cartel, body.jeu #donnees, body.jeu #repere, body.jeu #invite, body.jeu #prog, body.jeu #menu, body.jeu #essayer { display:none !important; }
+  @media (max-width:760px) { #choix .cartes { grid-template-columns:1fr; } }
+  .btnFlux { width:100%; min-height:44px; margin:0 0 .6rem; padding:.6rem 1rem; border:2px solid var(--teal); border-radius:4px; background:#fff; color:var(--teal); font:inherit; font-size:.92rem; cursor:pointer; }
+  .btnFlux:hover, .btnFlux[aria-pressed="true"] { background:var(--teal); color:#fff; }
+  .btnFlux:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+  #fluxBtn { display:none; margin:.7rem 0 0; } body.focus #fluxBtn { display:block; } body.jeu #fluxBtn { display:none !important; }

@@ -1,0 +1,3 @@
+  #sonBtn { position:fixed; right:14px; bottom:14px; z-index:150; min-height:44px; padding:.5rem 1rem; border:1px solid var(--ligne); border-radius:999px; background:var(--blanc); color:var(--encre); font:inherit; font-size:.85rem; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  #sonBtn:hover { border-color:var(--teal); } #sonBtn:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+  #sonBtn[aria-pressed="false"] { color:var(--gris); }

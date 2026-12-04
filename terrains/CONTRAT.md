@@ -69,3 +69,7 @@ Renvoie un `THREE.Mesh` plan de `w` × `h` mètres, face vers +z local, dont la 
 
 ## Ajout : `ctx.voiture(i)` (vraies voitures low poly)
 Renvoie un nouvel `Object3D` (copie) d'une voiture réaliste, ou `null` si les modèles ne sont pas encore chargés (prévois alors un repli : tes véhicules actuels en boîtes). `i` choisit le modèle (0 Corvette rouge, 1 Ferrari, 2 Honda Civic, 3 Porsche ; modulo 4). Chaque modèle : environ 4,6 m de long, 2 m de large, 1,4 m de haut, origine au centre au niveau du sol, **avant orienté vers +Z local**, 3 000 à 5 500 triangles, 2 à 3 matériaux (2 à 3 appels de dessin par voiture). Les copies partagent géométrie et matériaux : ne change pas les couleurs des matériaux. Pour rouler vers -z : rotation.y = Math.PI. Dans le banc de test c'est une boîte.
+
+## Grand arbre et relief (2026-12-04)
+- `ctx.arbreFiltre(x, z, parent)` pose l'arbre à l'échelle 3,5 (environ 12 m de haut). `ctx.arbreFiltre.rayon` (5,6 m, rayon du bac au sol) et `ctx.arbreFiltre.hauteur` (12,6 m) servent aux obstacles (`w = d = rayon + 0,1`, demi-largeurs) et aux dégagements (rien à moins de `rayon + 2` m). Ne pas écrire ces valeurs en dur.
+- Champ optionnel du retour : `hauteur(x, z)` donne la hauteur du sol ; le moteur y pose le joueur et la caméra (relief de la prairie, trottoirs surélevés de la ville).

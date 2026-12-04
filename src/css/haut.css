@@ -1,0 +1,22 @@
+  /* barre du haut : nom du musée + menu des œuvres */
+  #haut { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:12px 20px; background:rgba(246,244,239,.92); border-bottom:1px solid var(--ligne); backdrop-filter:blur(6px); }
+  #haut h1 { margin:0; font-size:.95rem; font-weight:400; letter-spacing:.04em; }
+  #haut h1 span { color:var(--teal); }
+  #menu { display:flex; gap:.4rem; flex-wrap:wrap; }
+  #menu button { padding:.4rem .9rem; border:1px solid var(--ligne); background:var(--blanc); color:var(--encre); border-radius:999px; font-size:.85rem; }
+  #siteMusee { display:inline-flex; align-items:center; padding:.4rem .9rem; border:1px solid var(--encre); border-radius:999px; background:var(--encre); color:var(--blanc); font-size:.85rem; text-decoration:none; }
+  #siteMusee:hover { background:var(--teal); border-color:var(--teal); } #siteMusee:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+  #menu button:hover { border-color:var(--teal); }
+  #menu button[aria-current="true"] { background:var(--teal); border-color:var(--teal); color:#fff; }
+
+  #statut { position:fixed; top:64px; left:50%; transform:translateX(-50%); padding:.45rem 1.1rem; background:var(--blanc); border:1px solid var(--ok); color:var(--ok); border-radius:999px; font-size:.85rem; font-weight:400; max-width:min(560px,90vw); text-align:center; }
+  body.alerte #statut { border-color:var(--warn); background:#fdeceb; color:var(--warn); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.6; } }
+
+  #repere { position:fixed; left:0; top:0; padding:.4rem .85rem; background:var(--blanc); color:var(--encre); border:1.5px solid var(--teal); border-radius:999px; white-space:nowrap; font-weight:400; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  #repere:hover { background:var(--teal2); }
+  body.alerte #repere { border-color:var(--warn); color:var(--warn); }
+
+  #invite { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); padding:.55rem 1.1rem; background:var(--blanc); border:1px solid var(--ligne); font-size:.85rem; color:var(--gris); }
+  body.focus #invite { display:none; }
+

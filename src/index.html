@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musée des réussites de l'Humanité — Poumon-Filtre urbain</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm",
+  "lenis": "https://cdn.jsdelivr.net/npm/lenis@1/+esm",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<style>
+/*@inclure src/css/base.css*/
+/*@inclure src/css/haut.css*/
+/*@inclure src/css/cartel.css*/
+/*@inclure src/css/mesures.css*/
+/*@inclure src/css/chapitres.css*/
+/*@inclure src/css/finitions.css*/
+/*@inclure src/css/jeu.css*/
+/*@inclure src/css/interne.css*/
+/*@inclure src/css/son.css*/
+</style>
+
+</head>
+<body>
+<div id="prog" role="progressbar" aria-label="Progression de la visite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progFill"></i></div>
+<div id="chargement" role="status"><div class="etiq">( 00 ) Ouverture des salles</div><h2>Chargement du <em style="font-family:Georgia,serif;color:var(--teal)">musée</em></h2><div class="barre"><i></i></div></div>
+<div id="erreur" role="alert" hidden><div class="etiq">Visite 3D indisponible</div><h2>Le musée reste <em>fermé</em></h2><p id="erreurTxt">Votre navigateur n'a pas pu afficher la 3D (WebGL) ou les bibliothèques n'ont pas pu être chargées (connexion internet nécessaire). Actualisez la page, essayez un autre navigateur ou vérifiez votre connexion.</p><button class="act" type="button" onclick="location.reload()" style="max-width:220px">Réessayer</button></div>
+<noscript><p style="position:fixed;inset:0;z-index:60;background:#f6f4ef;margin:0;padding:2rem">JavaScript est nécessaire pour la visite du Poumon-Filtre urbain.</p></noscript>
+<canvas id="scene" role="img" aria-label="Visite 3D du musée : un arbre artificiel, le Poumon-Filtre urbain, sur un socle sous un dôme. Faites défiler ou cliquez sur l'œuvre pour l'approcher."></canvas>
+
+<header id="haut">
+  <h1>Musée des réussites de l'Humanité <span>2026 → 2046</span></h1>
+  <nav id="menu" aria-label="Œuvres du musée">
+    <a id="siteMusee" href="vignette/exemple.html">← Site du musée</a>
+    <button id="retour" type="button" aria-current="true">Vue d'ensemble</button>
+    <button id="menuOeuvre" type="button">Poumon-Filtre urbain</button>
+    <button id="btnJeu" type="button">Explorer le terrain ▸</button>
+  </nav>
+</header>
+
+<div id="statut" role="status" aria-live="polite">✓ Air sain.</div>
+<button id="repere" type="button" aria-label="Approcher l'œuvre Poumon-Filtre urbain">Poumon-Filtre urbain · PM2.5 <span id="repereBpm">--</span> µg/m³</button>
+<div id="choix" role="dialog" aria-modal="true" aria-labelledby="choixTitre" hidden>
+  <div class="boite">
+    <div class="etiq">Mini-moteur · incarne un personnage</div>
+    <h2 id="choixTitre">Où veux-tu <em>respirer</em> ?</h2>
+    <p>Pars à pied avec le Poumon-Filtre et compare l'air selon l'endroit : trois simulations, de la plus polluée à la plus pure.</p>
+    <div class="cartes">
+      <button id="choixTresUrbain" class="carte tres" type="button"><div class="amb" aria-hidden="true"></div><div class="num">01</div><b>Très urbain</b><span>Marché dense de nuit : néons, circulation, forte pollution.</span><div class="pol">Pollution attendue : élevée <i aria-hidden="true" style="--p:90%;--c:#b3261e"></i></div></button>
+      <button id="choixMiUrbain" class="carte mi" type="button"><div class="amb" aria-hidden="true"></div><div class="num">02</div><b>Mi-urbain</b><span>Parc de ville : un peu de trafic autour, pollution modérée.</span><div class="pol">Pollution attendue : moyenne <i aria-hidden="true" style="--p:55%;--c:#c77d0a"></i></div></button>
+      <button id="choixPasUrbain" class="carte pas" type="button"><div class="amb" aria-hidden="true"></div><div class="num">03</div><b>Pas urbain</b><span>Campagne, prairies : air pur, l'arbre sert de repère.</span><div class="pol">Pollution attendue : faible <i aria-hidden="true" style="--p:20%;--c:#14865a"></i></div></button>
+    </div>
+    <button id="choixAnnuler" class="lien" type="button">Annuler</button>
+  </div>
+</div>
+<aside id="hud" hidden aria-label="Exploration du terrain">
+  <div class="etiq">Terrain · <span id="hudLieu"></span></div>
+  <dl>
+    <dt>Air respiré ici</dt><dd id="hudIci" class="ok">--</dd>
+    <dt>Air sans arbre</dt><dd id="hudSans">--</dd>
+    <dt>Pollution ambiante</dt><dd id="hudAmb">--</dd>
+    <dt>Distance à l'arbre</dt><dd id="hudDist">--</dd>
+  </dl>
+  <p class="aide"><b>Marcher</b> : ZQSD ou WASD (Maj pour courir).<br><b>Caméra</b> : clic gauche ou droit + glisser.<br><b>Retour au musée</b> : Retour arrière (⌫), Échap ou le bouton ci-dessous.<br>Approche-toi de l'arbre : l'air s'améliore.</p>
+  <button type="button" class="btnFlux" aria-pressed="false">Voir le flux d'air (F)</button>
+  <button id="hudQuitter" type="button" class="act">Retour au musée</button>
+</aside>
+<div id="invite">Faites défiler pour visiter le musée · ou cliquez sur l'œuvre</div>
+<section id="chap" aria-live="polite">
+  <div class="etiq" id="chapNum">( 01 )</div>
+  <h2 id="chapTitre"></h2>
+  <p id="chapTexte"></p>
+  <div id="stat"><b id="statN"></b><span id="statL"></span></div>
+  <div class="etiq" id="pager">01/04</div>
+</section>
+<nav id="index" aria-label="Chapitres de la visite"></nav>
+<div id="piste"></div>
+
+<aside id="cartel" aria-label="Cartel de l'œuvre">
+  <div class="etiq">N° 01 · Salle « La ville qui respire »</div>
+  <h2>Poumon-Filtre urbain</h2>
+  <p class="sous">Arbre artificiel qui capte le CO₂</p>
+  <dl>
+    <dt>Mesure</dt><dd>CO₂ (ppm) et particules fines PM2.5 (µg/m³)</dd>
+    <dt>Installation</dt><dd>Sur une place de ville ; ici, en maquette sur son socle au centre du musée</dd>
+    <dt>Utilité</dt><dd>Réussite de 2026 à 2046 : des villes qui respirent. L'arbre capte le CO₂ et filtre les particules. Si les PM2.5 dépassent 50 µg/m³, les ventilateurs passent au maximum et une alerte est envoyée.</dd>
+  </dl>
+  <p class="note">Jumeau numérique : les mesures sont simulées.</p>
+</aside>
+
+<section id="donnees" aria-label="Mesures en direct">
+  <div class="etiq">Particules PM2.5 · seuil <span id="seuilTxt"></span> <span style="text-transform:none">µg/m³</span></div>
+  <div class="big" id="bpm">--</div>
+  <div id="jauge" role="meter" aria-label="PM2.5 par rapport au seuil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="jaugeFill"></i><b id="jaugeSeuil"></b></div>
+  <div class="echelle"><span>0</span><span id="zone">● Sous le seuil</span><span>100</span></div>
+  <div class="ligne2">
+    <div><span class="etiq">CO₂</span><div class="val" id="pa">--</div></div>
+    <div><span class="etiq">Ventilateurs</span><div class="val" id="mode">auto</div><div id="vent"><i id="ventFill"></i></div><span id="ventPct"></span></div>
+  </div>
+  <canvas id="c" width="600" height="220" role="img" aria-label="Courbe des particules PM2.5 des 2 dernières minutes"></canvas>
+  <button id="btn" class="act" type="button">Simuler un dépassement →</button>
+  <button id="essayer" type="button" aria-haspopup="dialog">Essayer le Poumon-Filtre urbain →</button>
+  <button id="interneBtn" type="button" aria-haspopup="dialog">Fonctionnement interne →</button>
+  <button id="fluxBtn" type="button" class="btnFlux" aria-pressed="false">Voir le flux d'air (F)</button>
+  <ul id="journal"></ul>
+</section>
+
+<script>
+// secours : WebGL absent, CDN bloqué ou module planté -> message clair
+(function(){
+  function echec(){ if(window.__musee) return; document.getElementById('chargement').hidden=true; document.getElementById('erreur').hidden=false; }
+  try { var k=document.createElement('canvas'); if(!(k.getContext('webgl2')||k.getContext('webgl'))) echec(); } catch(e){ echec(); }
+  window.addEventListener('error', function(){ setTimeout(echec,0); });
+  setTimeout(echec, 15000);
+})();
+</script>
+<!--@inclure src/html/interne.html-->
+<script type="module">
+import * as THREE from 'three';
+import gsap from 'gsap';
+import Lenis from 'lenis';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+//@inclure src/js/01-base.js
+//@inclure src/js/02-scene.js
+//@inclure src/js/03-ecrans.js
+//@inclure src/js/04-visite.js
+//@inclure src/js/05-simulation.js
+//@inclure src/js/06-moteur.js
+/* ===== foule.js ===== */
+//@inclure terrains/foule.js
+/* ===== tres-urbain.js ===== */
+//@inclure terrains/tres-urbain.js
+/* ===== mi-urbain.js ===== */
+//@inclure terrains/mi-urbain.js
+/* ===== pas-urbain.js ===== */
+//@inclure terrains/pas-urbain.js
+//@inclure src/js/07-pnj.js
+//@inclure src/js/08-voitures.js
+/* ===== textures.js ===== */
+//@inclure terrains/textures.js
+//@inclure src/js/09-mondes.js
+//@inclure src/js/10-boucle.js
+//@inclure src/js/11-son.js
+//@inclure src/js/12-interne.js
+//@inclure src/js/13-lien-retour.js
+//@inclure src/js/14-flux.js
+</script>
+</body>
+</html>
+
