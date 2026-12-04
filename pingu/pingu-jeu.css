@@ -393,7 +393,8 @@
 .pingu-commencer {
   position: fixed !important; top: auto !important; left: auto !important;
   right: 20px !important; bottom: 20px !important; z-index: 2147483001 !important;
-  box-sizing: border-box !important; margin: 0 !important;
+  box-sizing: border-box !important; width: auto !important; max-width: calc(100vw - 40px) !important;
+  margin: 0 !important;
   padding: 12px 18px !important; border: 0 !important; border-radius: 10px !important;
   background: #1d2433 !important; color: #fff !important;
   box-shadow: 0 8px 24px rgba(20, 30, 50, 0.3) !important;
