@@ -51,6 +51,12 @@ de cette zone et terminer le bilan sans attendre qu'elles atteignent le bas de t
 La configuration `interactionsPingu: false` désactive le démarrage par contact et l'activation des éléments
 interactifs par Pingu, tout en laissant le site libre de les gérer au clic.
 
+Ajoutez la classe `trappe` à un élément HTML qui possède un `id` pour créer automatiquement une trappe
+de la même largeur juste au-dessus. Son identifiant de jeu est `trappe-<id-de-l-élément>` et il est
+également écrit dans `data-pingu-trappe-id`. Pour l'ouvrir/fermer depuis un élément `.interactif`,
+déclarez par exemple `effets: { porte: { action: 'basculer', cibles: '@trappe-plateforme' } }` et
+utilisez `data-effet="porte"`. La trappe suit l'élément quand sa position ou sa taille change.
+
 ## Modifier le moteur
 
 Le fichier intégré `pingu-jeu.js` est généré : ne le modifiez pas directement. Les sources sont

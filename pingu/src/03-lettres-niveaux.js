@@ -397,6 +397,11 @@
     b.max = hauteurNiveau(b.def.max, b.ih, b.ih * 0.8);
   }
   function placerSolideJeu(s) {
+    if (s.elementAncre) {
+      var ancre = rectDoc(s.elementAncre), hTrappe = s.hauteurTrappe;
+      s.x = ancre.x; s.y = ancre.y - hTrappe; s.w = ancre.w; s.h = hTrappe;
+      return;
+    }
     var r = resoudreRect(s.def, 120, 14);
     s.x = r.x; s.y = r.y; s.w = r.w; s.h = r.h;
   }
@@ -477,6 +482,22 @@
       N.interactifs.push(it);
       marquer(el, 'pingu-interactif');
     });
+    // Une classe .trappe crée une trappe de la largeur de l'élément, juste au-dessus.
+    $$('.trappe').forEach(function (el) {
+      if (el.closest('.pingu-scene')) return;
+      if (!el.id) { avert('élément .trappe sans id : ajoutez un id pour créer sa trappe'); return; }
+      var id = 'trappe-' + el.id;
+      if (N.objets[id]) { avert('id de trappe déjà utilisé : ' + id); return; }
+      var t = {
+        type: 'jeu', genre: 'trapdoor', id: id, def: {}, apparence: 'trappe',
+        actifInitial: true, actif: true, ouverte: false, elementAncre: el, hauteurTrappe: 14
+      };
+      t.ouvrir = function () { t.actif = false; t.ouverte = true; };
+      t.fermer = function () { t.actif = true; t.ouverte = false; };
+      placerSolideJeu(t);
+      N.trappes.push(t); N.solides.push(t); N.objets[id] = t;
+      definirAttribut(el, 'data-pingu-trappe-id', id);
+    });
     // Bouton « commencer »
     J.boutonCommencer = $1(CONFIG.boutonCommencer);
     if (J.boutonCommencer) { marquer(J.boutonCommencer, 'pingu-commencer'); J.rectCommencer = rectDoc(J.boutonCommencer); }
@@ -532,6 +553,9 @@
     N.boutonsPeinture.forEach(function (b) { majRect(b, rectDoc(b.el)); });
     N.interactifs.forEach(function (it) { majRect(it, rectDoc(it.el)); });
     if (J.boutonCommencer) J.rectCommencer = rectDoc(J.boutonCommencer);
+    N.trappes.forEach(function (t) {
+      if (t.elementAncre && majRect(t, rectTrappeElement(t))) changeSolide = true;
+    });
     if (changeSolide && J.phase !== 'preparation') physReveillerTout();
     // Rectangles qui arrêtent les lettres
     var m = [];
@@ -541,6 +565,10 @@
     Phys.murs = m;
     Phys.zones = N.zones.map(function (z) { return { x: z.x, y: z.y, w: z.w, h: z.h, c: z.couleur }; });
     if (N.ventZone) Phys.ventZone = rectPortee(N.ventZone);
+  }
+  function rectTrappeElement(t) {
+    var r = rectDoc(t.elementAncre);
+    return { x: r.x, y: r.y - t.hauteurTrappe, w: r.w, h: t.hauteurTrappe };
   }
   function majRect(o, r) {
     var change = Math.abs((o.x || 0) - r.x) > 0.5 || Math.abs((o.y || 0) - r.y) > 0.5 || Math.abs((o.w || 0) - r.w) > 0.5 || Math.abs((o.h || 0) - r.h) > 0.5;

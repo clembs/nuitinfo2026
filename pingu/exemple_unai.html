@@ -136,14 +136,14 @@
         bleu: { traits: 3, longueur: 700 }
       },
       effets: {
-        trappe: { action: 'gravite', valeur: 0.5, repos: 1, libelle: 'Ralentir / rétablir la chute' },
+        trappe: { action: 'basculer', cibles: '@trappe-terrain-jeu', libelle: 'Ouvrir / fermer la trappe' },
         vent: { action: 'vent', min: -900, max: 900, libelle: 'Vent' },
         passage: { action: 'vent', valeur: -500, repos: 0, libelle: 'Vent vers la gauche' }
       },
       boites: [
         { id: 'boite-rouge', couleur: 'rouge', ancre: '#terrain-jeu', fx: 0.25, fy: 1,
           origine: [0.5, 1], dy: -18, largeur: '25%', hauteur: 170, min: 12, max: 100, intrusMax: 8 },
-        { id: 'boite-bleue', couleur: 'bleu', ancre: '#terrain-jeu', fx: 0.75, fy: 1,
+        { type: 'trapdoor', trapdoorid: 'trappe-bleue',  id: 'boite-bleue', couleur: 'bleu', ancre: '#terrain-jeu', fx: 0.75, fy: 1,
           origine: [0.5, 1], dy: -18, largeur: '25%', hauteur: 170, min: 12, max: 100, intrusMax: 8 }
       ]
     }];
@@ -163,7 +163,7 @@
     </nav>
   </header>
 
-  <section id="terrain-jeu" class="terrain-jeu">
+  <section id="terrain-jeu" class="terrain-jeu trappe">
     <h2>À toi de jouer : trie les lettres</h2>
     <p class="terrain-jeu__consigne">Clique sur « Commencer » pour lancer la partie. Utilise Z Q S D pour guider Pingu et les lettres ; clique sur les outils pour les activer.</p>
     <div class="terrain-jeu__textes">
@@ -177,7 +177,7 @@
       document.querySelector('.bouton-commencer').addEventListener('click', function () {
         if (window.PinguJeu) window.PinguJeu.outils.commencer();
       });
-      ['#btn-partager', '#btn-surligner'].forEach(function (selecteur) {
+      ['#btn-trappe', '#btn-surligner'].forEach(function (selecteur) {
         document.querySelector(selecteur).addEventListener('click', function () {
           if (window.PinguJeu) window.PinguJeu.outils.activer(selecteur);
         });
@@ -249,7 +249,7 @@
         <p class="carte__titre">Outils de lecture</p>
         <div class="outils-liste">
           <!-- Éléments interactifs : leur effet est décrit dans le niveau (data-effet). -->
-          <button type="button" id="btn-partager" class="interactif" data-effet="trappe">Partager</button>
+          <button type="button" id="btn-trappe" class="interactif" data-effet="trappe">Ouvrir / fermer la trappe</button>
           <!-- Bouton de peinture : repeint en bleu les lettres de sa portée. -->
           <button type="button" id="btn-surligner" class="btn-surligner bouton-peinture bouton-peinture--bleu">Surligner</button>
           <!-- Poussable : un simple bouton qu'on peut déplacer. -->
