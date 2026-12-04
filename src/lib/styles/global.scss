@@ -4,31 +4,31 @@
 *,
 *::after,
 *::before {
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
-	-webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-	display: flex;
-	flex-direction: column;
-	min-height: 100vh;
-	min-height: 100dvh;
-	font-family: 'Intern', Helvetica, sans-serif;
-	line-height: 1.5;
-	scrollbar-gutter: stable;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: 'Intern', Helvetica, sans-serif;
+  line-height: 1.5;
+  scrollbar-gutter: stable;
 
-	&:has(:popover-open, dialog[open]) {
-		overflow: hidden;
-	}
+  &:has(:popover-open, dialog[open]) {
+    overflow: hidden;
+  }
 }
 
 input,
 textarea,
 button,
 select {
-	font: inherit;
+  font: inherit;
 }
 
 img,
@@ -37,13 +37,13 @@ video,
 iframe,
 picture,
 canvas {
-	display: block;
-	max-width: 100%;
-	height: auto;
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 svg {
-	flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 h1,
@@ -53,15 +53,15 @@ h4,
 h5,
 h6,
 p {
-	overflow-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 a {
-	color: inherit;
-	text-decoration: none;
-	overflow-wrap: break-word;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: break-word;
 }
 
 @view-transition {
-	navigation: auto;
+  navigation: auto;
 }
