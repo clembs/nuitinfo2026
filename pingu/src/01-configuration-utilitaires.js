@@ -76,9 +76,15 @@
       // Textes jamais transformés en lettres (en plus des éléments de jeu et du bouton commencer).
       ignorer: 'script, style, noscript, textarea, select, option, button, input, svg, canvas, iframe, .pingu-ignorer, [data-pingu-ignorer]'
     },
-
     traits: { epaisseur: 6, pas: 6 },  // épaisseur affichée et pas d'échantillonnage (px)
     boites: { epaisseurParoi: 8, intrusMax: 5, largeurColonne: 12 },
+    niveauDefaut: {
+      crayon: { traits: 3, longueur: 700 },
+      notation: {
+        deuxEtoiles: { encreMax: 0.75, traitsMax: 3 },
+        troisEtoiles: { encreMax: 0.6, traitsMax: 2 }
+      }
+    },
 
     repos: {
       seuilVitesse: 25,  // px/s : une lettre plus lente est considérée immobile

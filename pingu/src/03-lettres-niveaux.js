@@ -219,7 +219,7 @@
       return null;
     }
 
-    var couleurs = [], ids = Object.create(null);
+    var ids = Object.create(null);
     $$('[id]').forEach(function (el) { ids[el.id] = (ids[el.id] || 0) + 1; });
     for (var i = 0; i < recipients.length; i++) {
       var el = recipients[i], id = el.id;
@@ -230,20 +230,41 @@
         avert('niveau automatique invalide : chaque .recipient doit avoir un id unique et une seule classe de couleur');
         return null;
       }
-      if (couleurs.indexOf(noms[0]) < 0) couleurs.push(noms[0]);
     }
 
-    var crayons = {};
-    couleurs.forEach(function (couleur) { crayons[couleur] = { traits: 3, longueur: 700 }; });
     return {
       id: 'article-automatique',
-      nom: document.title || 'Article',
-      crayons: crayons,
-      notation: {
-        deuxEtoiles: { encreMax: 0.75, traitsMax: 3 },
-        troisEtoiles: { encreMax: 0.6, traitsMax: 2 }
-      }
+      nom: document.title || 'Article'
     };
+  }
+
+  function completerNiveau(def) {
+    var niveau = {};
+    Object.keys(def || {}).forEach(function (cle) { niveau[cle] = def[cle]; });
+
+    var crayons = {};
+    Object.keys(niveau.crayons || {}).forEach(function (couleur) {
+      crayons[couleur] = niveau.crayons[couleur] || {};
+    });
+    $$('.recipient').forEach(function (el) {
+      if (el.closest('.pingu-scene')) return;
+      Array.prototype.forEach.call(el.classList, function (classe) {
+        if (Object.prototype.hasOwnProperty.call(PAL.index, classe) && !crayons[classe]) crayons[classe] = {};
+      });
+    });
+    (niveau.boites || []).forEach(function (boite) {
+      if (boite.couleur && !crayons[boite.couleur]) crayons[boite.couleur] = {};
+    });
+    Object.keys(crayons).forEach(function (couleur) {
+      var c = crayons[couleur];
+      crayons[couleur] = {
+        traits: nombre(c.traits, CONFIG.niveauDefaut.crayon.traits),
+        longueur: nombre(c.longueur, CONFIG.niveauDefaut.crayon.longueur)
+      };
+    });
+    niveau.crayons = crayons;
+    if (niveau.notation == null) niveau.notation = CONFIG.niveauDefaut.notation;
+    return niveau;
   }
 
   // Ajoute une classe à un élément du site, en notant comment l'enlever.
@@ -338,6 +359,7 @@
    */
   function preparerNiveau(def) {
     construirePalette(def.couleurs);
+    def = completerNiveau(def);
     injecterStylesCouleurs();
     N = {
       def: def, id: def.id || 'niveau', nom: def.nom || def.id || 'Niveau',
@@ -363,7 +385,7 @@
       var ci = PAL.index[nom];
       if (ci == null) { avert('crayon de couleur inconnue : ' + nom); return; }
       var c = def.crayons[nom] || {};
-      N.encre[ci] = { traitsMax: nombre(c.traits, 3), longueurMax: nombre(c.longueur, 500), traits: 0, longueur: 0 };
+      N.encre[ci] = { traitsMax: nombre(c.traits, CONFIG.niveauDefaut.crayon.traits), longueurMax: nombre(c.longueur, CONFIG.niveauDefaut.crayon.longueur), traits: 0, longueur: 0 };
       N.couleursCrayons.push(ci);
     });
 

@@ -14,7 +14,6 @@ JavaScript pur, sans dépendance. Navigateurs récents, sur ordinateur (clavier)
 | `build.js` | assemble les sources avec `node pingu/build.js` |
 | `src/` | sources du moteur, séparées par responsabilité |
 | `pingu-jeu.css` | les styles du jeu, tous préfixés `pingu-` |
-| `pingu-niveaux.js` | les niveaux (données) : deux niveaux d'exemple |
 | `exemple.html` + `images/` | un article d'exemple prêt à jouer |
 | `article-avant.html` / `article-apres.html` | le même article, avant et après conversion automatique |
 
@@ -28,7 +27,13 @@ Dans le `<head>` de la page, sans rien modifier d'autre :
 
 ```html
 <link rel="stylesheet" href="pingu-jeu.css">
-<script src="pingu-jeu.js" data-niveaux="pingu-niveaux.js" data-bouton=".bouton-commencer" defer></script>
+<script>
+window.PinguNiveaux = [{
+  id: 'mon-niveau',
+  crayons: { rouge: { traits: 3, longueur: 900 } }
+}];
+</script>
+<script src="pingu-jeu.js" data-niveau="mon-niveau" defer></script>
 ```
 
 Attributs de la balise `<script>` (tous facultatifs) :
@@ -80,12 +85,33 @@ sans `@`.
 
 ### Convertir un article sans fichier de niveau
 
-Ajoutez les classes de couleur aux textes et aux récipients, puis les deux ressources du moteur. Si aucun
+Ajoutez les classes de couleur aux textes et aux récipients, puis les ressources du moteur. Si aucun
 niveau n'est déclaré, Pingu déduit un niveau simple des récipients. Chaque récipient doit avoir un `id`
 unique et une seule classe couleur. Le moteur génère aussi le bouton « Commencer » s'il n'en trouve pas :
-il reste fixé en bas à droite et démarre uniquement au clic. Les crayons (3 traits, 700 px d'encre) et les
-paliers de 2/3 étoiles sont créés automatiquement. Les seuils restent réglables avec `data-min`,
-`data-max` et `data-intrus-max`.
+il reste fixé en bas à droite et démarre uniquement au clic. Par défaut, chaque couleur de récipient reçoit
+un crayon de 3 traits et 700 px d'encre, avec les paliers d'étoiles de base. Ces valeurs peuvent être
+remplacées au niveau de la page par un niveau déclaré dans un `<script>` :
+
+```html
+<script>
+window.PinguNiveaux = [{
+  id: 'mon-niveau',
+  crayons: {
+    vert: { traits: 5, longueur: 900 },
+    orange: { traits: 3, longueur: 600 }
+  },
+  notation: {
+    deuxEtoiles: { encreMax: 0.75, traitsMax: 4 },
+    troisEtoiles: { encreMax: 0.5, traitsMax: 2 }
+  }
+}];
+</script>
+<script src="pingu-jeu.js" data-niveau="mon-niveau" defer></script>
+```
+
+Les couleurs de récipients ou de boîtes sans entrée dans `crayons`, ainsi que les propriétés de crayon
+oubliées, gardent les valeurs par défaut. Si `notation` est absente, les paliers par défaut sont utilisés.
+Les seuils de remplissage restent réglables avec `data-min`, `data-max` et `data-intrus-max`.
 La feuille commune donne aussi une taille et un style visuel par défaut aux récipients, ainsi que le
 style fixe du bouton. Le site peut les personnaliser dans sa propre feuille CSS si nécessaire.
 
@@ -101,8 +127,8 @@ style fixe du bouton. Le site peut les personnaliser dans sa propre feuille CSS 
 
 Le dossier contient [l'article avant conversion](./pingu/article-avant.html) et [l'article jouable après
 conversion](./pingu/article-apres.html). Ce mode automatique est volontairement limité aux crayons,
-récipients et étoiles par défaut ; pour des règles, effets ou dispositions personnalisés, utilisez un
-niveau explicite comme ceux de `pingu-niveaux.js`.
+récipients et étoiles par défaut ; pour des règles, effets ou dispositions personnalisés, déclarez un
+niveau dans un `<script>` de la page, comme dans `pingu/exemple.html`.
 
 ## Modifier le moteur
 
@@ -180,10 +206,10 @@ Les touches ne sont pas captées quand on tape dans un champ du site, ni avec Ct
 
 ## Format d'un niveau
 
-Voir `pingu-niveaux.js`, entièrement commenté. Résumé :
+Un niveau est un objet déclaré dans `window.PinguNiveaux` avant le script du moteur. Exemple :
 
 ```js
-(window.PinguNiveaux = window.PinguNiveaux || []).push({
+window.PinguNiveaux = [{
   id: 'mon-niveau', nom: 'Titre affiché',
   depart: { ancre: '.bouton-commencer', fx: 0, fy: 0.5, dx: -60 },  // position de départ de Pingu
   plafondLettres: 1000,                       // lettres physiques au maximum (performances)
@@ -206,7 +232,7 @@ Voir `pingu-niveaux.js`, entièrement commenté. Résumé :
   boutonsPeinture: [{ selecteur: '#btn', portee: 'toutes', utilisations: 1 }],  // portée : 'toutes', sélecteur, '@id' ou zone
   notation: { deuxEtoiles: { encreMax: 0.75, traitsMax: 3 }, troisEtoiles: { encreMax: 0.6, traitsMax: 2 } },
   suivant: 'niveau-2'                         // proposé après la victoire
-});
+}];
 ```
 
 **Positions.** `ancre` est un sélecteur CSS, ou `@id` d'un objet du niveau (une boîte, un solide).

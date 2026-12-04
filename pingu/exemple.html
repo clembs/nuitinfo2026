@@ -81,7 +81,68 @@
 
   <!-- ===== Jeu Pingu : une feuille de style + un script, rien d'autre ===== -->
   <link rel="stylesheet" href="pingu-jeu.css">
-  <script src="pingu-jeu.js" data-niveaux="pingu-niveaux.js" data-bouton=".bouton-commencer" data-hud="haut-gauche" defer></script>
+  <script>
+    window.PinguNiveaux = [{
+      id: 'crayon-1',
+      nom: 'Chambre de test 01',
+      depart: { ancre: '.bouton-commencer', fx: 0, fy: 0.5, dx: -60 },
+      plafondLettres: 1000,
+      couleursAleatoires: false,
+      elements: [{ selecteur: '.btn-abonner', classes: 'poussable' }],
+      crayons: {
+        rouge: { traits: 3, longueur: 1100 },
+        bleu: { traits: 3, longueur: 1100 }
+      },
+      boites: [
+        { type: 'trigger', id: 'boite-rouge', couleur: 'rouge', ancre: '#article', fx: 1, fy: 1, dx: -170, dy: -250,
+          largeur: 190, hauteur: 230, min: 100, max: 200, intrusMax: 15, trapdoorId: 'trappe-bleue' },
+        { type: 'trapdoor', id: 'boite-bleue', couleur: 'bleu', ancre: '#article', fx: 1, fy: 1, dx: 120, dy: -250,
+          largeur: 190, hauteur: 200, min: 50, max: 130, intrusMax: 10, trapdoorId: 'trappe-bleue' }
+      ],
+      trappes: [
+        { id: 'trappe-bleue', apparence: 'trappe', etiquette: 'Trappe', closed: true,
+          ancre: '@boite-bleue', fx: 0.5, fy: 0, origine: [0.5, 1], dy: -12, largeur: '100%', hauteur: 14 }
+      ],
+      effets: {
+        vent: { action: 'vent', min: -1500, max: 1500, libelle: "Flux d'air" }
+      },
+      boutonsPeinture: [
+        { selecteur: '#btn-surligner', utilisations: 1, libelle: 'Peindre toutes les lettres en bleu', portee: 'toutes' }
+      ],
+      notation: {
+        deuxEtoiles: { encreMax: 0.75, traitsMax: 3 },
+        troisEtoiles: { encreMax: 0.6, traitsMax: 2 }
+      },
+      suivant: 'crayon-2'
+    }, {
+      id: 'crayon-2',
+      nom: 'Chambre de test 02',
+      depart: { ancre: '.bouton-commencer', fx: 0, fy: 0.5, dx: -60 },
+      plafondLettres: 900,
+      couleursAleatoires: { couleurs: ['rouge', 'bleu'], cible: 'mots' },
+      crayons: {
+        rouge: { traits: 2, longueur: 1000 },
+        bleu: { traits: 2, longueur: 1000 }
+      },
+      boites: [
+        { id: 'boite-rouge', couleur: 'rouge', ancre: '#article', fx: 1, fy: 1, dx: -170, dy: -250,
+          largeur: 190, hauteur: 230, min: 60, max: 180, intrusMax: 20 },
+        { id: 'boite-bleue', couleur: 'bleu', ancre: '#article', fx: 1, fy: 1, dx: 120, dy: -250,
+          largeur: 190, hauteur: 230, min: 60, max: 180, intrusMax: 20 }
+      ],
+      effets: {
+        vent: { action: 'vent', min: -1500, max: 1500, libelle: "Flux d'air" }
+      },
+      boutonsPeinture: [
+        { selecteur: '#btn-surligner', portee: 'toutes', utilisations: 1, libelle: 'Tout peindre en bleu' }
+      ],
+      notation: {
+        deuxEtoiles: { encreMax: 0.8, traitsMax: 3 },
+        troisEtoiles: { encreMax: 0.6, traitsMax: 2 }
+      }
+    }];
+  </script>
+  <script src="pingu-jeu.js" data-bouton=".bouton-commencer" data-hud="haut-gauche" defer></script>
 </head>
 <body>
 

@@ -74,7 +74,21 @@
 
   <!-- Le jeu s'active avec les classes des textes et des recipients plus bas. -->
   <link rel="stylesheet" href="pingu-jeu.css">
-  <script src="pingu-jeu.js" defer></script>
+  <script>
+    window.PinguNiveaux = [{
+      id: 'tri-des-mines',
+      nom: 'Le tri des mines',
+      crayons: {
+        rouge: { traits: 3, longueur: 700 },
+        bleu: { traits: 3, longueur: 700 }
+      },
+      notation: {
+        deuxEtoiles: { encreMax: 0.75, traitsMax: 3 },
+        troisEtoiles: { encreMax: 0.6, traitsMax: 2 }
+      }
+    }];
+  </script>
+  <script src="pingu-jeu.js" data-niveau="tri-des-mines" defer></script>
 </head>
 <body>
 
@@ -139,7 +153,7 @@
       <p>La lettre H, pour « hard », désigne une mine dure qui trace un trait fin et clair ; la lettre B, pour « black », une mine tendre et foncée. Entre les deux, le HB reste le compagnon des écoliers. Plus la pâte contient d'argile, plus la mine est dure.</p>
 
       <h2>À toi de jouer</h2>
-      <p>Trie les lettres dans les récipients de leur couleur. Le moteur crée le bouton « Commencer » et le niveau à partir des classes ci-dessus.</p>
+      <p>Trie les lettres dans les récipients de leur couleur. Le niveau et ses réglages sont déclarés dans le script de cette page ; les récipients et le bouton « Commencer » sont détectés automatiquement.</p>
       <div id="recipient-rouge" class="recipient rouge" aria-label="Récipient rouge"></div>
       <div id="recipient-bleu" class="recipient bleu" aria-label="Récipient bleu"></div>
     </article>
