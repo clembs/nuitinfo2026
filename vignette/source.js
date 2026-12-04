@@ -5,8 +5,9 @@
    Propriété : el.croissance = 0..1 → l'arbre passe par ses stades (pousse → arbre complet), p. ex. selon le défilement.
    Sans croissance fixée, l'arbre complet est affiché. Un clic (ou Entrée) ouvre la page du Poumon-Filtre.
    Les modèles sont inclus dans ce fichier : marche aussi en double-clic (file://). */
+import * as THREE from 'three';                             // intégrés au fichier par construire.js : marche sans Internet
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 const ARBRES_B64 = ['__ARBRES_B64__'];                      // un modèle par stade, du plus petit au plus grand
-const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0';
 
 class PoumonFiltre3D extends HTMLElement {
   constructor() {
@@ -40,8 +41,6 @@ class PoumonFiltre3D extends HTMLElement {
     this.lancer(r.querySelector('canvas'), r.querySelector('a'), r.querySelector('.charge'), texte).catch(e => { r.querySelector('.charge').textContent = 'Cliquer pour ouvrir l\'expérience'; console.warn('vignette 3D :', e); });
   }
   async lancer(canvas, lien, charge, texte) {
-    const THREE = await import(CDN + '/+esm');
-    const { GLTFLoader } = await import(CDN + '/examples/jsm/loaders/GLTFLoader.js/+esm');
     const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -63,7 +62,7 @@ class PoumonFiltre3D extends HTMLElement {
     const N = stades.length, fin = stades[N - 1];
     const bas = texte ? 0.2 : 0.04;                         // place laissée à la légende en bas de la carte
     // cadrage : suit la taille du stade affiché, sans dépasser celui de l'arbre complet → l'arbre grandit dans le cadre
-    const recul = (h, l) => { const t = Math.tan(cam.fov * Math.PI / 360); return Math.max(h * (1.08 + bas) / t / 2, l * 0.92 / t / 2 / cam.aspect); };
+    const recul = (h, l) => { const t = Math.tan(cam.fov * Math.PI / 360); return Math.max(h * (1.08 + bas) / t / 2, l * 1.08 / t / 2 / cam.aspect); };
     let cadreH = fin.h, cadreL = fin.l;
     const placer = () => { const d = recul(cadreH, cadreL); cam.position.set(0, cadreH * (0.5 - bas * 0.6) + d * 0.16, d); cam.lookAt(0, cadreH * (0.47 - bas * 0.6), 0); };
     const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;

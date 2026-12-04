@@ -1,0 +1,11 @@
+{
+  "name": "nuitinfo2026-build",
+  "private": true,
+  "description": "Outils de construction : node build.js",
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "gsap": "3.12.5",
+    "lenis": "^1.1.0",
+    "three": "0.170.0"
+  }
+}

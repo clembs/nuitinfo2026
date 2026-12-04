@@ -27,6 +27,14 @@ h = h.replace(/@glbs\(([^)]*)\)/g, (_, liste) => {
 });
 h = h.replace(/@glb\(([^)]*)\)/g, (_, p) => b64(p));
 h = h.replace(/\n+$/, '\n');
+
+// hors ligne : three.js, GSAP et Lenis sont intégrés au script (plus d'importmap ni de CDN)
+const esbuild = require('esbuild');
+h = h.replace(/<script type="importmap">[\s\S]*?<\/script>\n/, '');
+h = h.replace(/<script type="module">([\s\S]*?)<\/script>/, (_, code) => {
+  const js = esbuild.buildSync({ stdin: { contents: code, resolveDir: RACINE, loader: 'js' }, bundle: true, format: 'esm', write: false, legalComments: 'inline', logLevel: 'error' }).outputFiles[0].text;
+  return '<script type="module">\n' + js.replace(/<\/script/gi, '<\\/script') + '</script>';
+});
 fs.writeFileSync(path.join(RACINE, 'index.html'), h);
 
 // contrôle de syntaxe du script module (les imports sont retirés : new Function ne les accepte pas)
@@ -36,3 +44,8 @@ console.log('index.html assemblé :', (h.length / 1e6).toFixed(1), 'Mo');
 
 // la vignette du site du musée a son propre assemblage
 require('./vignette/construire.js');
+
+// paquet npm : la vignette et l'expérience complète
+fs.mkdirSync(path.join(RACINE, 'paquet/experience'), { recursive: true });
+fs.copyFileSync(path.join(RACINE, 'vignette/poumon-vignette.js'), path.join(RACINE, 'paquet/vignette.js'));
+fs.copyFileSync(path.join(RACINE, 'index.html'), path.join(RACINE, 'paquet/experience/index.html'));

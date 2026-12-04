@@ -114,3 +114,9 @@ Le livrable reste un seul `index.html` qui s'ouvre en double-clic : Chrome bloqu
 - Modèles : `musee.glb`, `perso.glb`, `idle.glb`, `npc/`, `vehicules/`, inclus en base64 par `@glb(...)` / `@glbs(...)`.
 
 Après toute modification : `node build.js` (régénère `index.html` et `vignette/poumon-vignette.js`, vérifie la syntaxe). Ne pas modifier `index.html` à la main.
+
+## Paquet npm (`paquet/`)
+
+`node build.js` remplit aussi `paquet/` : `vignette.js` (la vignette) et `experience/index.html` (la page complète). Usage dans le site commun : voir `paquet/README.md` (`monterVignette()` pose la vignette fixe en haut à droite, 15 % de la hauteur de l'écran). Publier : `cd paquet && npm publish` (compte npm requis).
+
+Avant le premier build : `npm install` (esbuild, three, gsap, lenis : ils sont intégrés aux fichiers livrés, qui marchent ensuite sans Internet).
