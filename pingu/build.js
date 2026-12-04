@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { minify } = require('terser');
 
 const projectDirectory = __dirname;
 const sourceFiles = [
@@ -28,10 +29,20 @@ const banner = `/*!
 
 `;
 
-const source = sourceFiles
-  .map((file) => fs.readFileSync(path.join(projectDirectory, file), 'utf8').trimEnd())
-  .join('\n\n');
+async function build() {
+  const source = sourceFiles
+    .map((file) => fs.readFileSync(path.join(projectDirectory, file), 'utf8').trimEnd())
+    .join('\n\n');
+  const result = await minify(`${banner}${source}\n\n})();\n`, {
+    format: { comments: /^!/ }
+  });
 
-const output = `${banner}${source}\n\n})();\n`;
-fs.writeFileSync(path.join(projectDirectory, 'pingu-jeu.js'), output);
-console.log(`pingu-jeu.js généré depuis ${sourceFiles.length} fichiers source.`);
+  if (!result.code) throw new Error('Terser n’a produit aucun code.');
+  fs.writeFileSync(path.join(projectDirectory, 'pingu-jeu.js'), `${result.code}\n`);
+  console.log(`pingu-jeu.js minifié depuis ${sourceFiles.length} fichiers source.`);
+}
+
+build().catch((error) => {
+  console.error('Échec de la génération de pingu-jeu.js :', error);
+  process.exitCode = 1;
+});
