@@ -4,7 +4,6 @@ import * as messageApi from './messages.js';
 import * as soundApi from './sound.js';
 
 const ERAS = ['2026', '2036', '2046'];
-const DRINKS = ['espresso', 'café long', 'cappuccino'];
 const COLOR_VARS = {
   accent: '--litha-accent',
   background: '--litha-bg',
@@ -40,7 +39,7 @@ function normalizeEra(value) {
 function normalizeDrink(value) {
   if (typeof value !== 'string') return 'espresso';
   const drink = value.trim().toLowerCase().replace('cafe long', 'café long');
-  return DRINKS.includes(drink) ? drink : 'espresso';
+  return drink || 'espresso';
 }
 
 function call(target, name, ...args) {
@@ -90,7 +89,7 @@ function createFallbackMachine(host) {
   const foam = host.querySelector('[data-foam]');
   return {
     setDrink(drink) {
-      root.dataset.drink = DRINKS.includes(drink) ? drink : 'espresso';
+      root.dataset.drink = normalizeDrink(drink);
     },
     setProgress(progress) {
       root.dataset.progress = String(progress);
@@ -103,11 +102,34 @@ function createFallbackMachine(host) {
   };
 }
 
+function adaptMessage(messages, era) {
+  if (messages == null) return undefined;
+  if (typeof messages === 'string' || typeof messages === 'function') return messages;
+  if (typeof messages !== 'object') return undefined;
+  const stages = ['start', 'low', 'mid', 'high', 'done'];
+  if (stages.some((stage) => typeof messages[stage] === 'string')) return messages;
+  if (messages[era] != null) return adaptMessage(messages[era], era);
+  if (Array.isArray(messages)) {
+    const lines = messages.filter((line) => typeof line === 'string' && line.trim());
+    if (lines.length === 0) return undefined;
+    return (_progress, ctx) => {
+      const index = stages.indexOf(ctx?.stage);
+      return lines[Math.min(index < 0 ? 0 : index, lines.length - 1)];
+    };
+  }
+  return undefined;
+}
+
 function readMessage(state) {
   const resolver = typeof messageApi.resolveMessage === 'function' ? messageApi.resolveMessage : null;
   if (resolver) {
     try {
-      const text = resolver(state);
+      const text = resolver({
+        progress: state.progress,
+        epoch: state.era,
+        drink: state.drink,
+        message: adaptMessage(state.messages, state.era),
+      });
       if (typeof text === 'string') return text;
     } catch {
       // Teammate messages are optional; the loader still shows a status line.
@@ -123,7 +145,7 @@ function connectSound() {
   let api = null;
   if (factory) {
     try {
-      api = factory({ sound: false }) ?? null;
+      api = factory() ?? null;
     } catch {
       api = null;
     }
@@ -154,6 +176,7 @@ export class CoffeeLoader {
     injectStyles();
     this.progress = 0;
     this.celebrated = false;
+    this.soundPhase = 'off';
     this.options = {
       era: '2026',
       drink: 'espresso',
@@ -210,10 +233,7 @@ export class CoffeeLoader {
     this.root.inert = false;
     if (!alreadyVisible) this.previouslyFocused = document.activeElement;
     this.update(this.progress);
-    if (!alreadyVisible) {
-      this.dialog.focus();
-      if (this.options.sound === true && this.progress < 100) this.soundControl.start();
-    }
+    if (!alreadyVisible) this.dialog.focus();
     return this;
   }
 
@@ -239,6 +259,7 @@ export class CoffeeLoader {
     this.root.dataset.state = 'hidden';
     this.root.setAttribute('aria-hidden', 'true');
     this.root.inert = true;
+    this.soundPhase = 'off';
     this.soundControl.stop();
     if (this.previouslyFocused instanceof HTMLElement) this.previouslyFocused.focus();
     return this;
@@ -281,18 +302,31 @@ export class CoffeeLoader {
 
   #syncSound() {
     if (!this.visible || this.options.sound !== true) {
-      this.soundControl.stop();
+      if (this.soundPhase !== 'off') {
+        this.soundPhase = 'off';
+        this.soundControl.stop();
+      }
       return;
     }
     if (this.progress >= 100) {
       if (!this.celebrated) {
         this.celebrated = true;
+        this.soundPhase = 'ready';
         this.soundControl.ready();
       }
       return;
     }
-    if (this.progress > 0) this.soundControl.startPour();
-    else this.soundControl.stop();
+    if (this.progress > 0) {
+      if (this.soundPhase !== 'pour') {
+        this.soundPhase = 'pour';
+        this.soundControl.startPour();
+      }
+      return;
+    }
+    if (this.soundPhase !== 'grind') {
+      this.soundPhase = 'grind';
+      this.soundControl.start();
+    }
   }
 }
 
