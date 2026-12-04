@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { afterNavigate } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import { onDestroy } from 'svelte';
+  import { demonterVignette, monterVignette } from 'poumon-filtre-urbain';
   import favicon from '#lib/assets/favicon.svg';
   import FriseChronologique from '#lib/components/FriseChronologique.svelte';
   import '#lib/styles/global.scss';
@@ -6,6 +10,13 @@
   import type { LayoutProps } from './$types';
 
   let { children }: LayoutProps = $props();
+
+  // Vignette 3D du Poumon-Filtre urbain, fixe en haut à droite. Remontée à chaque navigation
+  // pour que le bouton « Site du musée » de l'expérience ramène à la page courante.
+  afterNavigate(() => {
+    void monterVignette({ href: resolve('/poumon-filtre') });
+  });
+  onDestroy(demonterVignette);
 </script>
 
 <svelte:head>
