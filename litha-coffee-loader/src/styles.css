@@ -1,0 +1,528 @@
+/* Les époques vivent dans une couche : un style hors couche qui redéfinit --litha-* gagne. */
+@layer litha-theme {
+  .litha-coffee-loader,
+  .litha-coffee-loader[data-era="2026"] {
+    --litha-accent: #143814;
+    --litha-bg: #e3ecd9;
+    --litha-ink: #1f3d2f;
+    --litha-coffee: #4a2410;
+    --litha-crema: #c4a574;
+    --litha-foam: #fff6ea;
+    --litha-panel: rgba(255, 255, 255, 0.88);
+  }
+
+  .litha-coffee-loader[data-era="2036"] {
+    --litha-accent: #5e7f68;
+    --litha-bg: #e7f0e4;
+    --litha-ink: #24362c;
+    --litha-coffee: #8a5a32;
+    --litha-crema: #e2b15a;
+    --litha-foam: #fbf6ec;
+    --litha-panel: rgba(255, 250, 242, 0.9);
+  }
+
+  .litha-coffee-loader[data-era="2046"] {
+    --litha-accent: #7dffe0;
+    --litha-bg: #07140f;
+    --litha-ink: #e7fff4;
+    --litha-coffee: #d4895a;
+    --litha-crema: #ffd27a;
+    --litha-foam: #f3fff8;
+    --litha-panel: rgba(8, 18, 16, 0.86);
+  }
+}
+
+.litha-coffee-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  color: var(--litha-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.litha-coffee-loader *,
+.litha-coffee-loader *::before,
+.litha-coffee-loader *::after {
+  box-sizing: border-box;
+}
+
+.litha-coffee-loader[data-state="hidden"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.litha-coffee-loader[data-state="visible"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.litha-coffee-loader__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 61, 47, 0.46);
+  background: color-mix(in srgb, var(--litha-ink) 46%, transparent);
+}
+
+.litha-coffee-loader__dialog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vw, 18px);
+  width: min(960px, 100%);
+  max-height: 100%;
+  margin: 0;
+  padding: clamp(18px, 3vw, 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px;
+  background: var(--litha-panel);
+  color: var(--litha-ink);
+  box-shadow: 0 24px 60px rgba(22, 48, 22, 0.22);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--litha-ink) 24%, transparent);
+}
+
+.litha-coffee-loader__kicker {
+  margin: 0;
+  color: var(--litha-accent);
+  font: 700 11px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.litha-coffee-loader__title {
+  margin: 0;
+  color: var(--litha-ink);
+  font: 700 clamp(26px, 4vw, 40px)/1.1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.litha-coffee-loader__message {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--litha-ink);
+  font: 400 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.litha-coffee-loader [data-machine-host] {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: min(68vh, 640px);
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--litha-bg);
+}
+
+.litha-coffee-loader__meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.litha-coffee-loader__track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(20, 56, 20, 0.16);
+  background: color-mix(in srgb, var(--litha-accent) 16%, transparent);
+}
+
+.litha-coffee-loader__track > * {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--litha-coffee), var(--litha-crema) 70%, var(--litha-foam));
+}
+
+.litha-coffee-loader__percent {
+  flex: none;
+  min-width: 3.2em;
+  color: var(--litha-ink);
+  font: 700 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.litha-coffee-loader canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.litha-coffee-loader #vig {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(20, 45, 25, 0.28) 100%);
+}
+
+.litha-coffee-loader [data-machine-host] h1 {
+  position: absolute;
+  z-index: 2;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: 20px;
+  max-width: min(340px, calc(100% - 40px));
+  margin: 0;
+  color: var(--litha-ink);
+  font-size: 20px;
+  letter-spacing: 0.3em;
+  pointer-events: none;
+}
+
+.litha-coffee-loader [data-machine-host] h1 small {
+  display: block;
+  max-width: 340px;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.litha-coffee-loader #ui {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.litha-coffee-loader .panel {
+  width: min(460px, 100%);
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--litha-panel);
+  box-shadow: 0 8px 30px rgba(31, 61, 47, 0.2);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.litha-coffee-loader .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.litha-coffee-loader .btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.litha-coffee-loader [data-machine-host] button {
+  padding: 6px 10px;
+  border: 1.5px solid var(--litha-crema);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--litha-ink);
+  font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.litha-coffee-loader .bar {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(20, 56, 20, 0.16);
+  background: color-mix(in srgb, var(--litha-accent) 16%, transparent);
+}
+
+.litha-coffee-loader .bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--litha-accent), var(--litha-crema));
+}
+
+.litha-coffee-loader .tree-gauge {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  bottom: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--litha-ink);
+  pointer-events: none;
+}
+
+.litha-coffee-loader .tree-gauge span {
+  font: 600 11px system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.litha-coffee-loader .tree-gauge__track {
+  position: relative;
+  width: 12px;
+  height: 148px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(20, 56, 20, 0.16);
+  background: color-mix(in srgb, var(--litha-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--litha-accent) 20%, transparent);
+}
+
+.litha-coffee-loader .tree-gauge__track i {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--litha-foam), var(--litha-accent));
+}
+
+.litha-coffee-loader .egg {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  right: 18px;
+  width: min(280px, calc(100% - 36px));
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  background: var(--litha-panel);
+  color: var(--litha-ink);
+  box-shadow: 0 12px 36px rgba(22, 48, 22, 0.22);
+  transform: translateX(120%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.55s;
+}
+
+.litha-coffee-loader .egg.is-in {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.litha-coffee-loader .egg[hidden] {
+  display: none;
+}
+
+.litha-coffee-loader .egg__kicker {
+  margin: 0 0 4px;
+  color: var(--litha-accent);
+  font: 700 11px system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.litha-coffee-loader .egg h2 {
+  margin: 0 0 6px;
+  color: var(--litha-ink);
+  font: 700 18px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.litha-coffee-loader .egg p {
+  margin: 0;
+  font: 400 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.litha-coffee-loader[data-era="2026"] .litha-coffee-loader__dialog {
+  border: 1px solid color-mix(in srgb, var(--litha-crema) 48%, transparent);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--litha-ink) 24%, transparent);
+}
+
+.litha-coffee-loader[data-era="2026"] [data-machine-host] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--litha-crema) 35%, transparent);
+}
+
+.litha-coffee-loader[data-era="2036"] .litha-coffee-loader__backdrop {
+  background: color-mix(in srgb, var(--litha-accent) 28%, color-mix(in srgb, var(--litha-ink) 42%, transparent));
+}
+
+.litha-coffee-loader[data-era="2036"] .litha-coffee-loader__dialog {
+  background: color-mix(in srgb, var(--litha-panel) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--litha-crema) 62%, white);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--litha-foam) 80%, transparent),
+    0 22px 50px color-mix(in srgb, var(--litha-accent) 22%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.litha-coffee-loader[data-era="2036"] [data-machine-host] {
+  border: 1px solid color-mix(in srgb, var(--litha-foam) 55%, var(--litha-accent));
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--litha-crema) 18%, transparent);
+}
+
+.litha-coffee-loader[data-era="2036"] #vig,
+.litha-coffee-loader[data-era="2036"] .lm__vig {
+  background:
+    radial-gradient(ellipse at 18% 12%, color-mix(in srgb, var(--litha-crema) 42%, transparent), transparent 46%),
+    radial-gradient(ellipse at center, transparent 52%, color-mix(in srgb, var(--litha-accent) 38%, transparent) 100%);
+}
+
+.litha-coffee-loader[data-era="2036"] .panel,
+.litha-coffee-loader[data-era="2036"] .lm__panel,
+.litha-coffee-loader[data-era="2036"] .egg,
+.litha-coffee-loader[data-era="2036"] .lm__egg {
+  background: color-mix(in srgb, var(--litha-panel) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--litha-crema) 45%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.litha-coffee-loader[data-era="2046"] .litha-coffee-loader__backdrop {
+  background: color-mix(in srgb, var(--litha-bg) 78%, black);
+}
+
+.litha-coffee-loader[data-era="2046"] .litha-coffee-loader__dialog {
+  border: 1px solid color-mix(in srgb, var(--litha-accent) 75%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--litha-accent) 28%, transparent),
+    0 0 32px color-mix(in srgb, var(--litha-accent) 22%, transparent),
+    0 24px 60px color-mix(in srgb, black 45%, transparent);
+}
+
+.litha-coffee-loader[data-era="2046"] [data-machine-host] {
+  border: 1px solid color-mix(in srgb, var(--litha-accent) 55%, transparent);
+  box-shadow: inset 0 0 48px color-mix(in srgb, var(--litha-accent) 16%, transparent);
+}
+
+.litha-coffee-loader[data-era="2046"] #vig,
+.litha-coffee-loader[data-era="2046"] .lm__vig {
+  background: radial-gradient(ellipse at center, transparent 42%, color-mix(in srgb, var(--litha-bg) 72%, black) 100%);
+}
+
+.litha-coffee-loader[data-era="2046"] .panel,
+.litha-coffee-loader[data-era="2046"] .lm__panel,
+.litha-coffee-loader[data-era="2046"] .egg,
+.litha-coffee-loader[data-era="2046"] .lm__egg {
+  border: 1px solid color-mix(in srgb, var(--litha-accent) 50%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--litha-accent) 18%, transparent);
+}
+
+.litha-coffee-loader .lm__machine {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--litha-accent) 72%, white), var(--litha-accent) 46%, color-mix(in srgb, var(--litha-accent) 70%, black));
+}
+
+.litha-coffee-loader .lm__gauge-track i,
+.litha-coffee-loader .lm__bar i {
+  background: linear-gradient(180deg, var(--litha-foam), var(--litha-accent));
+}
+
+.litha-coffee-loader .lm__bar i {
+  background: linear-gradient(90deg, var(--litha-coffee), var(--litha-crema));
+}
+
+.litha-coffee-loader .lm__kicker,
+.litha-coffee-loader .lm__hint {
+  color: var(--litha-accent);
+}
+
+.litha-coffee-loader[data-era="2036"] .lm__fallback {
+  background: radial-gradient(ellipse at 50% 118%, var(--litha-accent) 0%, color-mix(in srgb, var(--litha-accent) 55%, var(--litha-foam)) 34%, var(--litha-bg) 35%, var(--litha-bg) 100%);
+}
+
+.litha-coffee-loader[data-era="2046"] .lm,
+.litha-coffee-loader[data-era="2046"] .lm__fallback {
+  background: var(--litha-bg);
+  color: var(--litha-ink);
+}
+
+.litha-coffee-loader[data-era="2046"] .lm__machine {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--litha-accent) 70%, transparent),
+    0 0 24px color-mix(in srgb, var(--litha-accent) 45%, transparent);
+}
+
+@media (max-width: 720px) {
+  .litha-coffee-loader__dialog {
+    gap: 12px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .litha-coffee-loader [data-machine-host] {
+    height: min(58vh, 520px);
+    min-height: 280px;
+    border-radius: 16px;
+  }
+
+  .litha-coffee-loader [data-machine-host] h1 {
+    left: 14px;
+    font-size: 16px;
+    letter-spacing: 0.18em;
+  }
+
+  .litha-coffee-loader .tree-gauge {
+    right: 8px;
+    bottom: 92px;
+  }
+
+  .litha-coffee-loader .tree-gauge__track {
+    height: 110px;
+  }
+
+  .litha-coffee-loader .egg {
+    top: 12px;
+    right: 12px;
+    width: min(240px, calc(100% - 24px));
+  }
+
+  .litha-coffee-loader__meter {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .litha-coffee-loader__title {
+    letter-spacing: 0.03em;
+  }
+
+  .litha-coffee-loader__message {
+    font-size: 14px;
+  }
+
+  .litha-coffee-loader [data-machine-host] h1 small {
+    display: none;
+  }
+}
+
+.litha-coffee-loader[data-reduced-motion="true"] .egg,
+.litha-coffee-loader[data-reduced-motion="true"] .lm__egg,
+.litha-coffee-loader[data-reduced-motion="true"] .litha-coffee-loader__dialog,
+.litha-coffee-loader[data-reduced-motion="true"] .panel,
+.litha-coffee-loader[data-reduced-motion="true"] .lm__panel {
+  transition: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .litha-coffee-loader .egg,
+  .litha-coffee-loader .lm__egg,
+  .litha-coffee-loader .litha-coffee-loader__dialog,
+  .litha-coffee-loader .panel,
+  .litha-coffee-loader .lm__panel {
+    transition: none;
+    animation: none;
+  }
+}
