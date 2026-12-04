@@ -6,10 +6,6 @@ const pageClicks = document.getElementById('page-clicks');
 
 loader.show();
 
-loader.root.addEventListener('litha-tree-grown', () => {
-  window.setTimeout(() => loader.stop(), 1400);
-});
-
 pageTarget.addEventListener('click', () => {
   pageClicks.textContent = String(Number(pageClicks.textContent) + 1);
 });

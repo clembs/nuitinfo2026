@@ -207,12 +207,11 @@ export class CoffeeLoader {
         <p class="litha-coffee-loader__kicker">Litha</p>
         <h2 class="litha-coffee-loader__title" id="${titleId}">Préparation du café</h2>
         <p class="litha-coffee-loader__message" data-message></p>
-        <div data-machine-host>
-          <div class="litha-coffee-loader__meter">
-            <p class="litha-coffee-loader__percent"><span data-progress-label>0</span> %</p>
-            <div class="litha-coffee-loader__track" aria-hidden="true"><span data-meter></span></div>
-          </div>
+        <div class="litha-coffee-loader__meter">
+          <p class="litha-coffee-loader__percent"><span data-progress-label>0</span> %</p>
+          <div class="litha-coffee-loader__track" aria-hidden="true"><span data-meter></span></div>
         </div>
+        <div data-machine-host></div>
       </div>
     `;
     this.dialog = this.root.querySelector('.litha-coffee-loader__dialog');
@@ -220,6 +219,11 @@ export class CoffeeLoader {
     this.progressEl = this.root.querySelector('[data-progress-label]');
     this.meterEl = this.root.querySelector('[data-meter]');
     this.machine = connectMachine(this.root.querySelector('[data-machine-host]'));
+    this.finishTimer = null;
+    this.root.addEventListener('litha-fill', (event) => {
+      const next = clampProgress(event.detail?.progress);
+      this.#render(next, false);
+    });
     document.body.appendChild(this.root);
     this.#apply(options);
     this.update(0);
@@ -239,23 +243,15 @@ export class CoffeeLoader {
   }
 
   update(progression) {
-    this.progress = clampProgress(progression);
-    if (this.progress < 100) this.celebrated = false;
-    this.root.dataset.progress = String(this.progress);
-    this.progressEl.textContent = String(Math.round(this.progress));
-    this.meterEl.style.width = `${this.progress}%`;
-    this.machine.setProgress(this.progress);
-    this.messageEl.textContent = readMessage({
-      era: this.options.era,
-      drink: this.options.drink,
-      progress: this.progress,
-      messages: this.options.messages,
-    });
-    this.#syncSound();
+    this.#render(clampProgress(progression), true);
     return this;
   }
 
   stop() {
+    if (this.finishTimer != null) {
+      window.clearTimeout(this.finishTimer);
+      this.finishTimer = null;
+    }
     this.visible = false;
     this.root.dataset.state = 'hidden';
     this.root.setAttribute('aria-hidden', 'true');
@@ -264,6 +260,37 @@ export class CoffeeLoader {
     this.soundControl.stop();
     if (this.previouslyFocused instanceof HTMLElement) this.previouslyFocused.focus();
     return this;
+  }
+
+  #render(progress, syncMachine) {
+    this.progress = progress;
+    if (this.progress < 100) {
+      this.celebrated = false;
+      if (this.finishTimer != null) {
+        window.clearTimeout(this.finishTimer);
+        this.finishTimer = null;
+      }
+    }
+    this.root.dataset.progress = String(this.progress);
+    this.progressEl.textContent = String(Math.round(this.progress));
+    this.meterEl.style.width = `${this.progress}%`;
+    if (syncMachine) this.machine.setProgress(this.progress);
+    this.messageEl.textContent = readMessage({
+      era: this.options.era,
+      drink: this.options.drink,
+      progress: this.progress,
+      messages: this.options.messages,
+    });
+    this.#syncSound();
+    if (this.visible && this.progress >= 100) this.#finishLoad();
+  }
+
+  #finishLoad() {
+    if (this.finishTimer != null) return;
+    this.finishTimer = window.setTimeout(() => {
+      this.finishTimer = null;
+      if (this.visible && this.progress >= 100) this.stop();
+    }, 900);
   }
 
   #apply(options = {}) {

@@ -618,7 +618,7 @@ dropHint.position.set(PLANT.x,1.45,PLANT.z);dropHint.scale.set(2.15,.54,1);scene
 // ---------- État ----------
 const SPOUT={x:0,z:.5},TRAY_Y=TT+.39,REST={x:1.85,z:1.52,y:TT},STREAM_TOP=TT+1.8,DRAG_Y=TT+.8;
 cup.position.set(REST.x,REST.y,REST.z);const cupB=blob(1.5,1.5,.5);
-let mode='rest',filling=false,progress=0,msg='',lastPct=-1,tilt=0,tiltT=0,pr={s:-1,t:0};
+let mode='rest',filling=false,progress=0,msg='',lastPct=-1,reportedPct=-1,tilt=0,tiltT=0,pr={s:-1,t:0};
 let fillPulse=0,held=false;
 const dragT={x:REST.x,z:REST.z};
 function resolve(p){
@@ -630,6 +630,7 @@ const paused=()=>held&&!filling&&progress>0&&progress<1&&pr.s<0;
 const mainLabel=()=>filling?'⏸  Pause':paused()?'▶  Reprendre':progress>=1?'✔  Terminé':'▶  Démarrer';
 const nearPlant=p=>Math.hypot(p.x-PLANT.x,p.z-PLANT.z)<1.45;
 const status=()=>msg||(pr.s>=0?'La pousse grandit…':filling?'Préparation : '+DRINKS[sel].n:paused()?'En pause':progress>=1?'Déposez la tasse sur la pousse':mode==='under'?'Choisissez et démarrez':'Placez la tasse sous le bec');
+function reportFill(pct){const next=Math.max(0,Math.min(100,Math.round(pct)));if(next===reportedPct)return;reportedPct=next;const node=loaderNode();if(node)node.dispatchEvent(new CustomEvent('litha-fill',{bubbles:true,detail:{progress:next}}))}
 function ui(){const pc=Math.round(progress*100);$('pc').textContent=pc+' %';$('fill').style.width=pc+'%';$('st').textContent=status();drawScreen()}
 function flash(t){msg=t;ui();setTimeout(()=>{msg='';ui()},2000)}
 function startPour(){
@@ -752,8 +753,8 @@ function loop(){
   else if(filling&&mode==='under'&&progress<1){
     liq=Math.min(maxE(),liq+dt*(reducedMotion?maxE()*8:maxE()*.2));
     progress=maxE()>0?liq/maxE():0;hot=1;
-    const pc=Math.round(progress*100);if(pc!==lastPct){lastPct=pc;ui();}
-    if(progress>=1){progress=1;liq=maxE();filling=false;ui();}
+    const pc=Math.round(progress*100);if(pc!==lastPct){lastPct=pc;ui();reportFill(pc);}
+    if(progress>=1){progress=1;liq=maxE();filling=false;ui();reportFill(100);}
   }
   if(filling&&progress>=1)filling=false;
   updateLiquid();

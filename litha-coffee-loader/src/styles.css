@@ -127,7 +127,10 @@
 }
 
 .litha-coffee-loader__meter {
-  display: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
 }
 
 .litha-coffee-loader__track {
