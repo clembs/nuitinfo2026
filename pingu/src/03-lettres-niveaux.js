@@ -424,6 +424,8 @@
         return;
       }
       var couleur = couleurs[0], avecTrappe = el.classList.contains('trappe');
+      var onfull = el.getAttribute('onfull'), callback = onfull && onfull.match(/^\s*([A-Za-z_$][\w$]*)\s*\(\s*\)\s*;?\s*$/);
+      if (onfull && !callback) avert('onfull invalide sur le récipient #' + el.id + ' : utilisez nomDeFonction()');
       var b = {
         type: 'boite', genre: avecTrappe ? 'trapdoor' : 'boite', id: el.id,
         def: {
@@ -433,7 +435,8 @@
         couleur: PAL.index[couleur], e: nombre(el.getAttribute('data-epaisseur'), CONFIG.boites.epaisseurParoi),
         intrusMax: nombre(el.getAttribute('data-intrus-max'), CONFIG.boites.intrusMax),
         trapdoorId: avecTrappe ? 'trappe-' + el.id : null, declencheurEtat: false,
-        niveau: 0, nb: 0, intrus: 0, ok: false, cols: null, murs: [{}, {}, {}], elementAncre: el
+        niveau: 0, nb: 0, intrus: 0, ok: false, cols: null, murs: [{}, {}, {}], elementAncre: el,
+        onfullName: callback ? callback[1] : null, onfullCalled: false
       };
       placerBoite(b);
       N.boites.push(b); N.objets[b.id] = b;

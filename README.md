@@ -70,6 +70,11 @@ les identifiants dans `data-pingu-recipient-id` et `data-pingu-trappe-id`. Les a
 `data-min`, `data-max`, `data-intrus-max` et `data-epaisseur` règlent le seuil de remplissage, les
 intrus tolérés et l'épaisseur des parois. Les récipients suivent les changements de taille ou de
 position de leur élément HTML.
+L'attribut `onfull="maFonction()"` appelle une fonction globale portant ce nom, une seule fois
+lorsque le récipient atteint son objectif de remplissage. L'expression doit être un nom de fonction
+sans argument. La fonction peut ouvrir une trappe avec `PinguJeu.outils.ouvrirTrappe(id)` ou la fermer
+avec `PinguJeu.outils.fermerTrappe(id)` ; ces méthodes acceptent l'identifiant de trappe, avec ou
+sans `@`.
 
 ## Modifier le moteur
 

@@ -2,7 +2,19 @@
   /* ==========================================================================
      ==== 10. RÈGLES : REPOS, VICTOIRE, DÉFAITE, NOTATION
      ========================================================================== */
-  // Niveau de remplissage : la boîte est découpée en colonnes ; dans chaque colonne on prend
+     function declencherOnFull(b) {
+       if (!b.onfullName || b.onfullCalled) return;
+       b.onfullCalled = true;
+       var callback = window[b.onfullName];
+       if (typeof callback !== 'function') {
+         avert('fonction onfull introuvable : ' + b.onfullName + '()');
+         return;
+       }
+       try { callback.call(b.elementAncre, b.id); }
+       catch (e) { avert('erreur dans onfull de #' + b.id + ' : ' + (e && e.stack || e)); }
+     }
+
+     // Niveau de remplissage : la boîte est découpée en colonnes ; dans chaque colonne on prend
   // le haut de la lettre la plus haute ; le niveau est la moyenne de ces hauteurs.
   function mesurerBoites() {
     var B = N.boites;
@@ -31,10 +43,12 @@
       }
     }
     B.forEach(function (b) {
+      var etaitPlein = b.ok;
       var s = 0;
       for (var c = 0; c < b.cols.length; c++) s += Math.min(b.cols[c], b.ih);
       b.niveau = s / b.cols.length;
       b.ok = b.nb > 0 && b.niveau >= b.min && b.niveau <= b.max && b.intrus <= b.intrusMax;
+      if (J.phase === 'chute' && b.ok && !etaitPlein) declencherOnFull(b);
     });
   }
 

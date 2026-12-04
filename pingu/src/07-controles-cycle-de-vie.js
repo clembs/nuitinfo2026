@@ -194,6 +194,7 @@
       appliquerEffet(it);
     });
     N.boutonsPeinture.forEach(function (bp) { bp.restantes = bp.utilisations; bp.el.classList.remove('pingu-epuise'); });
+    N.boites.forEach(function (b) { b.onfullCalled = false; });
     replacerLettres();
     replacerObjetsJeu();
     mesurerSite();
@@ -382,7 +383,22 @@
         el.value = v; o.valeurJeu = el.value; appliquerEffet(o);
       },
       // Déplace Pingu (coordonnées document).
-      teleporter: function (x, y) { PG.x = x; PG.y = y; }
+      teleporter: function (x, y) { PG.x = x; PG.y = y; },
+      // Ouvre ou ferme une trappe générée depuis la classe .trappe.
+      ouvrirTrappe: function (id) {
+        var trappe = N && N.objets[String(id).replace(/^@/, '')];
+        if (!trappe || trappe.genre !== 'trapdoor') { avert('trappe introuvable : ' + id); return false; }
+        trappe.ouvrir();
+        physReveillerTout();
+        return true;
+      },
+      fermerTrappe: function (id) {
+        var trappe = N && N.objets[String(id).replace(/^@/, '')];
+        if (!trappe || trappe.genre !== 'trapdoor') { avert('trappe introuvable : ' + id); return false; }
+        trappe.fermer();
+        physReveillerTout();
+        return true;
+      }
     }
   };
 

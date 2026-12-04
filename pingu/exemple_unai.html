@@ -144,6 +144,9 @@
         passage: { action: 'vent', valeur: -500, repos: 0, libelle: 'Vent vers la gauche' }
       }
     }];
+    window.ouvreTrappeBleu = function () {
+      window.PinguJeu.outils.ouvrirTrappe('trappe-recipient-bleu');
+    };
   </script>
   <script src="pingu-jeu.js" data-niveau="unai-jouable"
           data-bouton=".bouton-commencer" data-hud="haut-gauche" defer></script>
@@ -167,7 +170,7 @@
       <p class="terrain-jeu__texte terrain-jeu__texte--rouge tomber tomber--rouge">Le graphite de Borrowdale a longtemps été pris pour du plomb. Sa trace brillante a inspiré le crayon à papier.</p>
       <p class="terrain-jeu__texte terrain-jeu__texte--bleu tomber tomber--bleu">Nicolas-Jacques Conté mélange graphite et argile. En variant les proportions, il obtient des mines de duretés différentes.</p>
     </div>
-    <div id="recipient-rouge" class="recipient rouge" data-min="12" data-max="100" data-intrus-max="8" aria-label="Récipient rouge"></div>
+    <div id="recipient-rouge" class="recipient rouge" data-min="12" data-max="100" data-intrus-max="8"     onfull="ouvreTrappeBleu()" aria-label="Récipient rouge"></div>
     <div id="recipient-bleu" class="recipient bleu trappe" data-min="12" data-max="100" data-intrus-max="8" aria-label="Récipient bleu avec trappe"></div>
     <button type="button" class="bouton-commencer">▶ Commencer</button>
   </section>
