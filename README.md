@@ -46,6 +46,8 @@ Commandes : ZQSD / WASD pour marcher, Maj pour courir, caméra verrouillée derr
 
 Réalisme : textures procédurales avec relief (`terrains/textures.js`), ombres douces autour du joueur, smog et fumées pilotés par le PM2.5 en direct. Dans la ville du futur (2046), des écrans affichent la qualité de l'air et des slogans ; l'arbre porte trois écrans qui montrent ses mesures en direct.
 
+Autres ajouts : musée plus réaliste (marbre, dôme en verre et acier, tableaux, bancs), bouton rouge sur le socle qui s'enfonce quand on simule un dépassement (clic sur le bouton 3D ou sur celui de l'interface), caméra orbitale à la souris dans les simulations (clic gauche + glisser), personnages Mixamo animés en PNJ, vraies voitures, et une vue « Fonctionnement interne » (coupe animée des 10 composants et du circuit de recyclage de l'air, source dans `ui/interne.html`).
+
 Le code des terrains est dans `terrains/` (un fichier par terrain, `CONTRAT.md` décrit l'interface) puis copié dans `index.html`.
 
 ## Fonctionnement de la simulation

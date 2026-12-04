@@ -146,7 +146,7 @@ function terrainPasUrbain(ctx) {
   // Mare réfléchissante + ruisseau (plan lisse, rugosité 0, reflet de ciel factice qui glisse)
   const MARE = { x: 18, z: 22, r: 4.5 };
   const ruisseau = courbe([[21, 20], [27, 16], [31, 9], [37, 6], [44, 4], [52, 0]], 22);
-  const eau = new THREE.MeshStandardMaterial({ color: 0xcfe6f0, roughness: 0, metalness: 0.15, map: texEau });
+  const eau = new THREE.MeshStandardMaterial({ color: 0x9fd0e6, roughness: 0.25, metalness: 0, map: texEau, emissive: 0x2b7a9a, emissiveIntensity: 0.9 });   // l'eau garde sa couleur : sans reflet d'environnement un plan lisse paraîtrait noir
   if (texEau) texEau.repeat.set(1.5, 1.5);
   if (!texEau) eau.color.set(0x4a86a0);
   {
@@ -488,5 +488,5 @@ function terrainPasUrbain(ctx) {
     s.add(im); mobiles.push(im);
   }
 
-  return { nom: 'Pas urbain', s, obstacles, arbres, mobiles, spawn: new THREE.Vector3(0, 0, 38), rayon: RAYON, pmBase: 10, tauxPic: 0.002, fogBase: 0.0015, fogParPm: 0.0002 };
+  return { nom: 'Pas urbain', hauteur: H, s, obstacles, arbres, mobiles, spawn: new THREE.Vector3(0, 0, 38), rayon: RAYON, pmBase: 10, tauxPic: 0.002, fogBase: 0.0015, fogParPm: 0.0002 };
 }

@@ -1,0 +1,388 @@
+<!-- ===== CSS ===== -->
+#interne[hidden]{display:none}
+#interne{position:fixed;inset:0;z-index:200;background:var(--bg,#f6f4ee);color:var(--encre,#111);overflow:hidden}
+#interne .i-cadre{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,3vw,40px);max-width:1280px;margin:0 auto}
+#interne .i-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--ligne,#d8d4c8);padding-bottom:16px}
+#interne .i-chap{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 6px}
+#interne h2{font-weight:300;font-size:clamp(2rem,5.5vw,4.2rem);line-height:1;margin:0;letter-spacing:-.02em}
+#interne h2 em,#interne h3 em{font-family:Georgia,'Times New Roman',serif;font-style:italic;color:var(--teal)}
+#interne .i-x{min-width:44px;min-height:44px;padding:0 18px;border:1px solid var(--encre,#111);background:transparent;color:var(--encre,#111);font:inherit;cursor:pointer;border-radius:999px;white-space:nowrap}
+#interne .i-x:hover{background:var(--encre,#111);color:var(--bg,#f6f4ee)}
+#interne button:focus-visible{outline:3px solid var(--teal,#14b8a6);outline-offset:2px}
+#interne .i-intro{max-width:62ch;margin:14px 0 0;font-size:1rem;line-height:1.55}
+#interne .i-grille{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:28px;margin-top:24px;align-items:start}
+#interne .i-coupe{margin:0;border:1px solid var(--ligne,#d8d4c8);background:#fff;padding:8px}
+#interne .i-coupe svg{display:block;width:100%;height:auto;max-height:78vh}
+#interne .i-coupe figcaption{font-size:.8rem;padding:8px 6px 2px;color:#444}
+#interne .i-cote{display:flex;flex-direction:column;gap:18px}
+#interne .i-fiche{border:1px solid var(--encre,#111);background:#fff;padding:18px 20px}
+#interne .i-fiche:focus{outline:none}
+#interne .i-fiche .i-num{font-size:.8rem;letter-spacing:.14em;color:var(--teal)}
+#interne .i-fiche h3{font-weight:400;font-size:1.6rem;margin:4px 0 10px;line-height:1.1}
+#interne .i-fiche p{margin:0 0 10px;line-height:1.5;font-size:.95rem}
+#interne .i-fiche .i-role{font-weight:600}
+#interne .i-fiche .i-chiffre{border-top:1px dashed var(--ligne,#d8d4c8);padding-top:10px;margin:0;font-size:.9rem}
+#interne .i-fiche .i-chiffre b{font-size:1.5rem;font-weight:300;color:var(--teal);margin-right:6px}
+#interne .i-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#interne .i-liste button{width:100%;min-height:44px;display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--ligne,#d8d4c8);background:transparent;color:inherit;font:inherit;font-size:.85rem;padding:6px 10px;cursor:pointer}
+#interne .i-liste button b{font-weight:400;color:var(--teal);min-width:1.6em}
+#interne .i-liste button:hover{border-color:var(--teal,#14b8a6)}
+#interne .i-liste button[aria-pressed="true"]{background:var(--encre,#111);color:var(--bg,#f6f4ee);border-color:var(--encre,#111)}
+#interne .i-liste button[aria-pressed="true"] b{color:var(--bg,#f6f4ee)}
+#interne .i-live{margin-top:28px;border:1px solid var(--ligne,#d8d4c8);background:#fff;padding:16px 20px}
+#interne .i-live.alerte{border-color:var(--warn,#c2410c);box-shadow:inset 0 0 0 2px var(--warn,#c2410c)}
+#interne .i-live dl{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:0}
+#interne .i-live dt{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#444}
+#interne .i-live dd{margin:2px 0 0;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:300;line-height:1.1}
+#interne .i-live dd small{font-size:.8rem;color:#444}
+#interne .i-live.alerte .i-pmin{color:var(--warn,#c2410c);font-weight:600}
+#interne .i-alerte{margin:12px 0 0;min-height:1.4em;font-weight:600;color:var(--warn,#c2410c)}
+#interne h3.i-st{font-weight:300;font-size:clamp(1.4rem,3vw,2.2rem);margin:36px 0 14px}
+#interne .i-frise{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+#interne .i-frise li{border:1px solid var(--ligne,#d8d4c8);padding:12px;background:transparent;transition:background .4s,border-color .4s}
+#interne .i-frise li.on{background:#fff;border-color:var(--teal,#14b8a6);box-shadow:0 -3px 0 var(--teal,#14b8a6) inset}
+#interne .i-frise b{display:block;font-weight:400;color:var(--teal);font-size:.85rem;letter-spacing:.1em}
+#interne .i-frise strong{display:block;margin:2px 0 4px;font-weight:600}
+#interne .i-frise span{font-size:.85rem;line-height:1.4}
+#interne .i-lex{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 24px}
+#interne .i-lex div{border-top:1px solid var(--encre,#111);padding-top:8px}
+#interne .i-lex dt{font-weight:600}
+#interne .i-lex dd{margin:2px 0 0;font-size:.85rem;line-height:1.45}
+#interne .i-bas{display:flex;justify-content:center;padding:8px 0 32px}
+#interne svg text{font-family:inherit}
+#interne .hs{cursor:pointer}
+#interne .hs .fm{transition:stroke .2s,stroke-width .2s}
+#interne .hs:hover .fm,#interne .hs.actif .fm{stroke:var(--teal,#14b8a6);stroke-width:3}
+#interne .hs .b{fill:#fff;stroke:var(--encre,#111);stroke-width:1.5}
+#interne .hs .bn{font-size:13px;text-anchor:middle;fill:var(--encre,#111)}
+#interne .hs:hover .b,#interne .hs.actif .b{fill:var(--teal);stroke:var(--teal)}
+#interne .hs:hover .bn,#interne .hs.actif .bn{fill:#fff}
+#interne .stat{display:none}
+#interne.statique .stat{display:inline}
+#interne.statique #intPart{display:none}
+@media (max-width:1000px){#interne .i-live dl{grid-template-columns:repeat(3,1fr)}#interne .i-frise{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+ #interne .i-grille{grid-template-columns:1fr}
+ #interne .i-tete{flex-direction:column-reverse;align-items:stretch}
+ #interne .i-x{align-self:flex-end}
+ #interne .i-liste{grid-template-columns:1fr}
+ #interne .i-live dl{grid-template-columns:1fr 1fr}
+ #interne .i-frise{grid-template-columns:1fr}
+}
+
+<!-- ===== HTML ===== -->
+<button id="interneBtn" type="button" class="btn">Fonctionnement interne →</button>
+
+<section id="interne" role="dialog" aria-modal="true" aria-labelledby="interneTitre" hidden>
+ <div class="i-cadre" data-lenis-prevent>
+  <header class="i-tete">
+   <div>
+    <p class="i-chap">( 01 ) Coupe de l'objet</p>
+    <h2 id="interneTitre">Fonctionnement <em>interne</em></h2>
+   </div>
+   <button type="button" class="i-x" data-ferme>Fermer ✕</button>
+  </header>
+  <p class="i-intro">Une coupe de l'arbre, de la couronne de ventilateurs au tiroir de recyclage. Survolez un repère ou choisissez un composant dans la liste : sa fiche s'affiche. Les particules suivent les mesures en direct.</p>
+
+  <div class="i-grille">
+   <figure class="i-coupe">
+    <svg viewBox="0 0 640 760" role="img" aria-labelledby="intSvgT intSvgD" xmlns="http://www.w3.org/2000/svg">
+     <title id="intSvgT">Coupe du Poumon-Filtre urbain</title>
+     <desc id="intSvgD">De haut en bas dans le tronc : quatre ventilateurs, pré-filtre, filtre électrostatique et HEPA, photobioréacteur à microalgues, réservoir d'eau avec pompe, tiroir de recyclage et unité de contrôle. Le feuillage porte des feuilles photovoltaïques à gauche et les sorties d'air propre à droite. L'air pollué entre en haut, l'air propre sort par le feuillage.</desc>
+     <defs>
+      <pattern id="intHach" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a8578" stroke-width="2"/></pattern>
+      <g id="intPale"><ellipse cx="0" cy="-10" rx="4.5" ry="10"/><ellipse cx="0" cy="-10" rx="4.5" ry="10" transform="rotate(120)"/><ellipse cx="0" cy="-10" rx="4.5" ry="10" transform="rotate(240)"/></g>
+      <marker id="intFl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0b6b66"/></marker>
+     </defs>
+     <line x1="20" y1="700" x2="620" y2="700" stroke="#8a8578" stroke-width="1.5"/>
+     <path d="M250 660 Q230 690 190 700 M390 660 Q410 690 450 700 M320 660 L320 700" fill="none" stroke="#8a8578" stroke-width="1.5"/>
+     <path d="M200 380 Q150 380 120 350 M440 450 Q480 450 520 430" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+     <g class="hs" data-n="6">
+      <ellipse class="fm" cx="110" cy="360" rx="92" ry="56" fill="#e7f1ec" stroke="#111" stroke-width="1.5"/>
+      <g fill="#1d3b63" stroke="#0e2240" stroke-width="1"><rect x="45" y="335" width="34" height="20" rx="3" transform="rotate(-20 62 345)"/><rect x="85" y="320" width="34" height="20" rx="3" transform="rotate(10 102 330)"/><rect x="125" y="338" width="34" height="20" rx="3" transform="rotate(-8 142 348)"/><rect x="65" y="368" width="34" height="20" rx="3" transform="rotate(15 82 378)"/><rect x="110" y="372" width="34" height="20" rx="3" transform="rotate(-15 127 382)"/></g>
+      <circle class="b" cx="50" cy="312" r="14"/><text class="bn" x="50" y="317">6</text>
+     </g>
+     <g class="hs" data-n="9">
+      <ellipse class="fm" cx="535" cy="440" rx="92" ry="66" fill="#e7f1ec" stroke="#111" stroke-width="1.5"/>
+      <g fill="#7fd1c7" opacity=".7"><path d="M490 400 q18-24 36 0 q-18 20-36 0z"/><path d="M540 385 q18-24 36 0 q-18 20-36 0z"/><path d="M560 440 q18-24 36 0 q-18 20-36 0z"/><path d="M500 460 q18-24 36 0 q-18 20-36 0z"/></g>
+      <rect x="436" y="440" width="12" height="42" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <path d="M436 450 h12 M436 460 h12 M436 470 h12" stroke="#111"/>
+      <circle class="b" cx="590" cy="498" r="14"/><text class="bn" x="590" y="503">9</text>
+     </g>
+     <rect x="200" y="70" width="240" height="590" rx="18" fill="#fff" stroke="#111" stroke-width="2"/>
+     <rect x="203" y="190" width="8" height="410" fill="#efe9dc"/>
+     <g class="hs" data-n="1">
+      <rect class="fm" x="206" y="76" width="228" height="58" rx="10" fill="#f1efe8" stroke="#111" stroke-width="1.5"/>
+      <g fill="#0b6b66"><g class="intV" transform="translate(240 105)"><g class="intR"><use href="#intPale"/></g></g><g class="intV" transform="translate(293 105)"><g class="intR"><use href="#intPale"/></g></g><g class="intV" transform="translate(347 105)"><g class="intR"><use href="#intPale"/></g></g><g class="intV" transform="translate(400 105)"><g class="intR"><use href="#intPale"/></g></g></g>
+      <circle class="b" cx="466" cy="105" r="14"/><text class="bn" x="466" y="110">1</text>
+     </g>
+     <g class="hs" data-n="7">
+      <rect class="fm" x="210" y="140" width="20" height="14" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <rect class="fm" x="410" y="458" width="20" height="14" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <circle class="b" cx="176" cy="147" r="14"/><text class="bn" x="176" y="152">7</text>
+     </g>
+     <g class="hs" data-n="2">
+      <rect class="fm" x="214" y="165" width="212" height="22" fill="url(#intHach)" stroke="#111" stroke-width="1.5"/>
+      <circle class="b" cx="176" cy="190" r="14"/><text class="bn" x="176" y="195">2</text>
+     </g>
+     <g class="hs" data-n="3">
+      <rect class="fm" x="214" y="198" width="212" height="20" fill="#fff" stroke="#111" stroke-width="1.5" stroke-dasharray="6 3"/>
+      <path d="M214 250 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14 l10-14 l10 14" fill="none" stroke="#0b6b66" stroke-width="2"/>
+      <rect class="fm" x="214" y="224" width="212" height="32" fill="none" stroke="#111" stroke-width="1.5"/>
+      <circle class="b" cx="466" cy="228" r="14"/><text class="bn" x="466" y="233">3</text>
+     </g>
+     <g class="hs" data-n="4">
+      <rect class="fm" x="240" y="275" width="160" height="175" rx="16" fill="#d9efd2" stroke="#111" stroke-width="1.5"/>
+      <g fill="#4f9a3d"><circle cx="270" cy="310" r="5"/><circle cx="360" cy="330" r="6"/><circle cx="300" cy="370" r="5"/><circle cx="345" cy="405" r="6"/><circle cx="275" cy="425" r="5"/><circle cx="380" cy="295" r="4"/></g>
+      <text x="320" y="360" text-anchor="middle" font-size="13" fill="#2d5a22">microalgues</text>
+      <circle class="b" cx="466" cy="320" r="14"/><text class="bn" x="466" y="325">4</text>
+     </g>
+     <g class="hs" data-n="5">
+      <path d="M320 450 V486" stroke="#0b6b66" stroke-width="3" stroke-dasharray="4 3"/>
+      <rect class="fm" x="220" y="486" width="200" height="72" rx="8" fill="#cfe9ee" stroke="#111" stroke-width="1.5"/>
+      <path d="M222 506 q12-8 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="#0b6b66"/>
+      <circle cx="396" cy="530" r="13" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M390 530 h12 M396 524 v12" stroke="#111"/>
+      <circle class="b" cx="176" cy="522" r="14"/><text class="bn" x="176" y="527">5</text>
+     </g>
+     <g class="hs" data-n="10">
+      <rect class="fm" x="215" y="578" width="130" height="64" rx="4" fill="#f1efe8" stroke="#111" stroke-width="1.5"/>
+      <rect id="intNiveau" x="217" y="640" width="126" height="0" fill="#8b6b4a"/>
+      <rect x="265" y="584" width="30" height="6" rx="3" fill="#111"/>
+      <circle class="b" cx="176" cy="612" r="14"/><text class="bn" x="176" y="617">10</text>
+     </g>
+     <g class="hs" data-n="8">
+      <rect class="fm" x="360" y="578" width="70" height="64" rx="4" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <rect x="368" y="586" width="54" height="26" fill="#0f2a2a"/><path d="M372 604 l8-8 l8 5 l10-9 l8 6 l8-4" fill="none" stroke="#7fd1c7"/>
+      <circle cx="376" cy="627" r="4" fill="#16a34a"/><circle cx="392" cy="627" r="4" fill="#ca8a04"/>
+      <circle class="b" cx="466" cy="612" r="14"/><text class="bn" x="466" y="617">8</text>
+     </g>
+     <g class="stat" fill="none" stroke="#0b6b66" stroke-width="3" marker-end="url(#intFl)"><path d="M240 20 V66"/><path d="M293 20 V66"/><path d="M347 20 V66"/><path d="M400 20 V66"/><path d="M320 262 V350"/><path d="M320 400 V440"/><path d="M435 460 H500"/></g>
+     <g id="intPart"></g>
+    </svg>
+    <figcaption>Air pollué : particules brunes et grises. CO₂ : bulles bleu-gris, vertes une fois absorbées. Air propre : bleu-vert clair.</figcaption>
+   </figure>
+
+   <div class="i-cote">
+    <article class="i-fiche" id="interneFiche" tabindex="-1" aria-label="Fiche du composant"></article>
+    <ul class="i-liste" id="interneListe" aria-label="Composants de l'arbre"></ul>
+   </div>
+  </div>
+
+  <div class="i-live" id="interneLive">
+   <dl>
+    <div><dt>PM2.5 entrant</dt><dd class="i-pmin"><span id="intPmIn">–</span> <small>µg/m³</small></dd></div>
+    <div><dt>PM2.5 sortant</dt><dd><span id="intPmOut">–</span> <small>µg/m³</small></dd></div>
+    <div><dt>CO₂ capté</dt><dd><span id="intCo2">–</span> <small>g/h</small></dd></div>
+    <div><dt>Ventilateurs</dt><dd><span id="intVit">–</span> <small>%</small></dd></div>
+    <div><dt>Rendement</dt><dd><span id="intRend">–</span> <small>%</small></dd></div>
+   </dl>
+   <p class="i-alerte" id="interneAlerte" role="status" aria-live="polite"></p>
+  </div>
+
+  <h3 class="i-st">Le chemin de l'air en <em>5 étapes</em></h3>
+  <ol class="i-frise" id="interneFrise">
+   <li><b>( 01 )</b><strong>Aspiration</strong><span>Les ventilateurs happent l'air urbain chargé de particules.</span></li>
+   <li><b>( 02 )</b><strong>Pré-filtre</strong><span>Poussières et pollens sont arrêtés par le maillage.</span></li>
+   <li><b>( 03 )</b><strong>Filtration</strong><span>Ionisation puis fibres HEPA captent PM2.5 et PM10.</span></li>
+   <li><b>( 04 )</b><strong>Captation du CO₂</strong><span>Les microalgues absorbent le CO₂ et rejettent de l'oxygène.</span></li>
+   <li><b>( 05 )</b><strong>Rejet</strong><span>L'air propre ressort par le feuillage.</span></li>
+  </ol>
+
+  <h3 class="i-st">Petit <em>lexique</em></h3>
+  <dl class="i-lex">
+   <div><dt>PM2.5</dt><dd>Particules fines de moins de 2,5 µm, assez petites pour atteindre les alvéoles pulmonaires.</dd></div>
+   <div><dt>CO₂</dt><dd>Dioxyde de carbone, gaz à effet de serre. Environ 420 ppm dans l'air extérieur.</dd></div>
+   <div><dt>HEPA</dt><dd>Filtre à haute efficacité : retient au moins 99,95 % des particules de 0,3 µm.</dd></div>
+   <div><dt>NDIR</dt><dd>Infrarouge non dispersif : le CO₂ absorbe une longueur d'onde précise, l'atténuation donne sa concentration.</dd></div>
+   <div><dt>Photosynthèse</dt><dd>Les algues utilisent la lumière pour transformer CO₂ et eau en matière vivante et en oxygène.</dd></div>
+  </dl>
+  <div class="i-bas"><button type="button" class="i-x" data-ferme>Fermer ✕</button></div>
+ </div>
+</section>
+
+<!-- ===== JS ===== -->
+const intComp = [
+ {n:1,nom:'Couronne de ventilateurs',role:"Aspire l'air urbain au sommet du tronc.",txt:"Quatre ventilateurs à pales courbes créent la dépression qui fait entrer l'air. Leur vitesse est proportionnelle aux PM2.5 mesurés ; au-dessus du seuil de 50 µg/m³, ils passent au maximum.",d:['120 m³/h','débit maximal']},
+ {n:2,nom:'Pré-filtre',role:'Retient les grosses poussières et les pollens.',txt:"Un maillage lavable arrête les particules de plus de 10 µm avant qu'elles n'encrassent les filtres fins. Il se nettoie à l'eau et prolonge la vie du filtre HEPA.",d:['> 10 µm','taille retenue']},
+ {n:3,nom:'Filtre électrostatique + HEPA',role:'Capte les PM2.5 et PM10.',txt:"Une grille ionise les particules, qui se chargent électriquement et se collent aux plaques. Les fibres HEPA retiennent ensuite les plus fines par interception et diffusion.",d:['99,95 %','à 0,3 µm (HEPA)']},
+ {n:4,nom:'Photobioréacteur à microalgues',role:"Absorbe le CO₂ et rejette de l'oxygène.",txt:"Des chlorelles en suspension, éclairées, font la photosynthèse : elles fixent le CO₂ de l'air qui bulle dans le liquide et produisent de l'oxygène. La biomasse est récoltée régulièrement.",d:['≈ 8 g/h','CO₂ capté à pleine vitesse']},
+ {n:5,nom:"Réservoir d'eau et nutriments + pompe",role:"Alimente les microalgues en eau de pluie.",txt:"L'eau de pluie récupérée sur le feuillage est stockée avec des nutriments. Une petite pompe la fait circuler dans le photobioréacteur pour renouveler le milieu de culture.",d:['40 L','de réserve, environ 3 semaines']},
+ {n:6,nom:'Feuilles photovoltaïques',role:"Fournissent l'énergie : l'arbre est autonome.",txt:"Des feuilles recouvertes de cellules souples captent la lumière et chargent une batterie. Elle alimente ventilateurs, pompe, capteurs et éclairage des algues.",d:['≈ 180 W','en crête, plein soleil']},
+ {n:7,nom:'Capteurs PM2.5 et CO₂',role:"Mesurent l'air à l'entrée et à la sortie.",txt:"Le capteur de particules utilise la diffusion laser : chaque particule diffuse la lumière, l'intensité donne sa taille. Le capteur de CO₂ est de type NDIR (absorption infrarouge). L'écart entrée-sortie donne le rendement.",d:['± 10 %','précision typique du capteur laser']},
+ {n:8,nom:'Unité de contrôle IoT + écrans',role:"Pilote l'arbre, affiche les mesures, alerte.",txt:"Un microcontrôleur lit les capteurs, règle les ventilateurs et publie les mesures sur les écrans et sur le réseau. Au-dessus de 50 µg/m³ de PM2.5, il force les ventilateurs au maximum et envoie une alerte à la mairie.",d:['50 µg/m³',"seuil d'alerte"]},
+ {n:9,nom:"Sorties d'air propre",role:"Rejettent l'air épuré dans le feuillage.",txt:"L'air filtré et débarrassé de son CO₂ sort par des grilles au milieu des branches, à faible vitesse. Il se mêle à l'air ambiant sans courant désagréable pour les passants.",d:['< 1 m/s','vitesse de sortie']},
+ {n:10,nom:'Tiroir de recyclage des particules',role:'Recueille les particules collectées.',txt:"Les particules décrochées des filtres tombent par un conduit latéral jusqu'au tiroir. Elles sont ensuite collectées puis valorisées en matériaux, par exemple des pigments ou des charges pour béton.",d:['≈ 25 g/jour','en air très pollué']}
+];
+let intOuvert = false, intRaf = 0, intPoll = 0, intFrPoll = 0, intFr = 0, intT = 0, intOpener = null, intSel = 0, intAlerteOn = false;
+let intVit = 0.3, intPass = 0.08, intAcc = 0, intAng = 0, intNiv = 0, intReduit = false, intPool = null, intBodyOv = '';
+const intNS = 'http://www.w3.org/2000/svg';
+
+function intClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function intChoisir(n, focus) {
+  intSel = n;
+  const c = intComp[n - 1], f = $('interneFiche');
+  f.textContent = '';
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; f.appendChild(e); return e; };
+  mk('span', 'i-num', '( ' + String(n).padStart(2, '0') + ' )');
+  mk('h3', '', c.nom);
+  mk('p', 'i-role', c.role);
+  mk('p', '', c.txt);
+  const p = mk('p', 'i-chiffre', ''); const b = document.createElement('b'); b.textContent = c.d[0]; p.appendChild(b); p.appendChild(document.createTextNode(c.d[1]));
+  document.querySelectorAll('#interne .hs').forEach(g => g.classList.toggle('actif', +g.dataset.n === n));
+  document.querySelectorAll('#interneListe button').forEach(bt => bt.setAttribute('aria-pressed', String(+bt.dataset.n === n)));
+  if (focus) { const bt = document.querySelector('#interneListe button[data-n="' + n + '"]'); if (bt) bt.focus(); }
+}
+
+function intConstruire() {
+  const ul = $('interneListe');
+  if (ul.children.length) return;
+  intComp.forEach(c => {
+    const li = document.createElement('li'), bt = document.createElement('button');
+    bt.type = 'button'; bt.dataset.n = c.n; bt.setAttribute('aria-pressed', 'false');
+    const nb = document.createElement('b'); nb.textContent = String(c.n).padStart(2, '0');
+    const sp = document.createElement('span'); sp.textContent = c.nom;
+    bt.appendChild(nb); bt.appendChild(sp);
+    bt.addEventListener('click', () => intChoisir(c.n));
+    bt.addEventListener('focus', () => intChoisir(c.n));
+    bt.addEventListener('keydown', e => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      intChoisir(((c.n - 1 + d + 10) % 10) + 1, true);
+    });
+    li.appendChild(bt); ul.appendChild(li);
+  });
+  document.querySelectorAll('#interne .hs').forEach(g => {
+    g.addEventListener('mouseenter', () => intChoisir(+g.dataset.n));
+    g.addEventListener('click', () => intChoisir(+g.dataset.n));
+  });
+  const grp = $('intPart');
+  intPool = [];
+  for (let i = 0; i < 90; i++) {
+    const el = document.createElementNS(intNS, 'circle');
+    el.setAttribute('r', 0); grp.appendChild(el);
+    intPool.push({ el, a: 0, s: 'off', x: 0, y: 0, ph: 0, r: 3, c: '#777' });
+  }
+}
+
+function intLire() {
+  const e = (window.etatAir && window.etatAir()) || { pm: 0, co2: 420, secu: false, seuil: 50 };
+  const pm = Math.max(0, +e.pm || 0), co2 = +e.co2 || 420, seuil = +e.seuil || 50;
+  const alerte = pm > seuil;
+  const secu = !!e.secu || alerte;
+  const vit = secu ? 100 : Math.round(intClamp(25 + (pm / seuil) * 60, 25, 100));
+  const out = pm > 0 ? Math.min(pm, Math.max(2, pm * 0.08)) : 0;
+  const rend = pm > 0 ? Math.max(0, (1 - out / pm) * 100) : 0;
+  // 120 m3/h max x CO2 (ppm vers g/m3 : 1,96e-3) x 8 % de captation
+  const gh = 120 * (vit / 100) * co2 * 1.96e-3 * 0.08;
+  intVit = vit / 100;
+  intPass = pm > 0 ? out / pm : 0.08;
+  $('intPmIn').textContent = pm.toFixed(0);
+  $('intPmOut').textContent = out.toFixed(1);
+  $('intCo2').textContent = gh.toFixed(1);
+  $('intVit').textContent = vit;
+  $('intRend').textContent = rend.toFixed(0);
+  $('interneLive').classList.toggle('alerte', alerte);
+  if (alerte !== intAlerteOn) {
+    intAlerteOn = alerte;
+    $('interneAlerte').textContent = alerte ? 'Alerte : PM2.5 au-dessus de ' + seuil + ' µg/m³, ventilateurs au maximum.' : '';
+  }
+}
+
+function intNaitre() {
+  const p = intPool.find(q => q.s === 'off');
+  if (!p) return;
+  p.s = 'in'; p.x = 225 + Math.random() * 190; p.y = 18 + Math.random() * 30; p.a = 0.9; p.ph = Math.random() * 6;
+  p.r = 2 + Math.random() * 2.2; p.c = Math.random() < 0.5 ? '#8b6b4a' : '#7a7a7a'; p.p1 = p.p2 = false;
+}
+
+function intBoucle(t) {
+  intRaf = requestAnimationFrame(intBoucle);
+  const dt = Math.min(0.05, (t - intT) / 1000 || 0.016); intT = t;
+  intAng = (intAng + dt * (40 + 760 * intVit)) % 360;
+  document.querySelectorAll('#interne .intR').forEach((g, i) => g.setAttribute('transform', 'rotate(' + (i % 2 ? -intAng : intAng) + ')'));
+  intAcc += dt * (3 + 22 * intVit);
+  while (intAcc >= 1) { intAcc--; intNaitre(); }
+  const v = 40 + 100 * intVit, pf = intClamp(1 - intPass / 0.75, 0, 1);
+  for (const p of intPool) {
+    if (p.s === 'off') continue;
+    if (p.s === 'in') {
+      p.y += v * dt; p.x += Math.sin((p.ph += dt * 5)) * 6 * dt;
+      if (p.y >= 165 && !p.p1) { p.p1 = true; if (Math.random() < 0.25) p.s = 'drop'; }
+      if (p.s === 'in' && p.y >= 225 && !p.p2) { p.p2 = true; if (Math.random() < pf) p.s = 'drop'; }
+      if (p.s === 'in' && p.y >= 272) { p.s = 'gas'; p.c = '#6b8fa8'; p.r = 4.5; }
+    } else if (p.s === 'drop') {
+      if (p.x > 207) p.x = Math.max(207, p.x - 160 * dt); else p.y += 120 * dt;
+      if (p.y >= 600) { p.s = 'off'; intNiv = Math.min(60, intNiv + 0.25); }
+    } else if (p.s === 'gas') {
+      p.y += v * 0.6 * dt; p.x = intClamp(p.x + Math.sin((p.ph += dt * 4)) * 14 * dt, 252, 388);
+      if (p.y >= 360) p.c = '#4f9a3d';
+      if (p.y >= 440) { p.s = 'clean'; p.c = '#7fd1c7'; p.r = 3.5; }
+    } else {
+      p.y += (465 - p.y) * 3 * dt; p.x += 90 * dt;
+      if (p.x > 448) { p.y -= 18 * dt; p.a -= 0.7 * dt; }
+      if (p.a <= 0) p.s = 'off';
+    }
+    if (p.s === 'off') p.el.setAttribute('r', 0);
+    else { p.el.setAttribute('cx', p.x.toFixed(1)); p.el.setAttribute('cy', p.y.toFixed(1)); p.el.setAttribute('r', p.r); p.el.setAttribute('fill', p.c); p.el.setAttribute('opacity', p.a.toFixed(2)); }
+  }
+  const nv = $('intNiveau'); nv.setAttribute('height', intNiv.toFixed(1)); nv.setAttribute('y', (640 - intNiv).toFixed(1));
+}
+
+function intFrise() {
+  document.querySelectorAll('#interneFrise li').forEach((e, i) => e.classList.toggle('on', intReduit || i === intFr % 5));
+  intFr++;
+}
+
+function intPiege(e) {
+  if (e.key === 'Escape') { e.preventDefault(); fermerInterne(); return; }
+  if (e.key !== 'Tab') return;
+  const s = $('interne');
+  const f = [...s.querySelectorAll('button,[href],[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+  if (!f.length) return;
+  const a = f[0], z = f[f.length - 1], cur = document.activeElement;
+  if (!s.contains(cur)) { e.preventDefault(); a.focus(); }
+  else if (e.shiftKey && cur === a) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && cur === z) { e.preventDefault(); a.focus(); }
+}
+
+function ouvrirInterne() {
+  if (intOuvert) return;
+  intOuvert = true;
+  const s = $('interne');
+  intOpener = document.activeElement;
+  intReduit = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  intConstruire();
+  s.classList.toggle('statique', intReduit);
+  s.hidden = false;
+  intBodyOv = document.body.style.overflow; document.body.style.overflow = 'hidden';
+  intAlerteOn = false; $('interneAlerte').textContent = '';
+  intChoisir(intSel || 1);
+  intLire(); intFr = 0; intFrise();
+  intPoll = setInterval(intLire, 500);
+  if (!intReduit) {
+    intFrPoll = setInterval(intFrise, 1400);
+    intT = performance.now(); intRaf = requestAnimationFrame(intBoucle);
+    gsap.killTweensOf(s);
+    gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.35 });
+    gsap.from('#interne .i-tete > div > *, #interne .i-intro', { y: 22, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'all' });
+  }
+  document.addEventListener('keydown', intPiege);
+  s.querySelector('.i-x').focus();
+}
+
+function fermerInterne() {
+  if (!intOuvert) return;
+  intOuvert = false;
+  cancelAnimationFrame(intRaf); clearInterval(intPoll); clearInterval(intFrPoll);
+  document.removeEventListener('keydown', intPiege);
+  document.body.style.overflow = intBodyOv;
+  const s = $('interne');
+  const fin = () => { if (!intOuvert) s.hidden = true; };
+  if (intReduit) fin(); else { gsap.killTweensOf(s); gsap.to(s, { opacity: 0, duration: 0.25, onComplete: fin }); }
+  if (intOpener && intOpener.focus) intOpener.focus();
+}
+
+$('interneBtn').addEventListener('click', ouvrirInterne);
+document.querySelectorAll('#interne [data-ferme]').forEach(b => b.addEventListener('click', fermerInterne));
