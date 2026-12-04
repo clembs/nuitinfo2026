@@ -3,74 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Le crayon à papier, une mine d'idées — Le Carnet des Inventions</title>
+  <title>Portal 3 — Le prochain test | Aperture Laboratories</title>
 
-  <!-- ===== Styles du site hôte (rien à voir avec le jeu) ===== -->
+  <!-- ===== Styles de la page de présentation ===== -->
   <style>
-    :root { --encre: #1f2430; --gris: #6a7180; --papier: #fbfaf7; --accent: #b4462f; }
+    :root {
+      --encre: #1f2430;
+      --gris: #6a7180;
+      --papier: #fbfaf7;
+      --accent: #1686a8;
+      --surface: #fff;
+      --bordure: #e1e6eb;
+    }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 1200px; background: var(--papier); color: var(--encre);
-           font: 18px/1.65 Georgia, "Times New Roman", serif; }
+           font: 17px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
     a { color: var(--accent); }
     button { font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
 
     .site-entete { display: flex; align-items: center; justify-content: space-between;
-                   padding: 18px 48px; border-bottom: 1px solid #e6e1d8; background: #fff; }
-    .logo { font: 700 22px/1 Georgia, serif; color: var(--encre); text-decoration: none; letter-spacing: .01em; }
-    .logo em { color: var(--accent); }
+                   padding: 18px 48px; border-bottom: 1px solid var(--bordure); background: #fff; }
+    .logo { font: 800 20px/1 system-ui, sans-serif; color: var(--encre); text-decoration: none; letter-spacing: .12em; }
+    .logo em { color: var(--accent); font-style: normal; }
     .site-entete nav { display: flex; gap: 8px; }
     .site-entete nav button { padding: 9px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--encre); }
-    .site-entete nav button:hover { background: #f1ede5; }
-    .site-entete nav .btn-abonner { background: var(--encre); color: #fff; }
+    .site-entete nav button:hover { background: #edf3f6; }
+    .site-entete nav .btn-abonner { background: var(--accent); color: #fff; }
 
     .page { display: grid; grid-template-columns: 200px 600px 270px; gap: 0 44px;
-            width: 1158px; margin: 40px auto 0; align-items: start; }
+            width: 1158px; margin: 54px auto 0; align-items: start; }
 
     .sommaire { font: 14px/1.5 system-ui, sans-serif; color: var(--gris); padding-top: 120px; }
-    .sommaire h2 { font: 700 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+    .sommaire h2 { font: 700 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
     .sommaire ol { padding-left: 18px; }
+    .sommaire li { margin: 0 0 8px; }
 
-    .rubrique { margin: 0; font: 700 12px/1 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-    h1 { margin: 10px 0 14px; font: 700 40px/1.12 Georgia, serif; letter-spacing: -.01em; }
-    .chapo { margin: 0 0 8px; font-size: 20px; color: #3b4150; }
+    .rubrique { margin: 0; font: 700 12px/1 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 10px 0 14px; font: 800 46px/1.08 system-ui, sans-serif; letter-spacing: -.04em; }
+    .chapo { margin: 0 0 8px; font-size: 19px; color: #3b4150; }
     .signature { margin: 0 0 28px; font: 13px/1.4 system-ui, sans-serif; color: var(--gris); }
-    .article h2 { margin: 30px 0 8px; font: 700 23px/1.2 Georgia, serif; }
+    .article h2 { margin: 30px 0 8px; padding-left: 12px; border-left: 3px solid var(--accent); font: 700 23px/1.2 system-ui, sans-serif; }
     .article p { margin: 0 0 14px; }
+    .article > p, .article > h1, .article > h2 { max-width: 420px; }
 
     .figure-flottante { float: right; width: 230px; margin: 0 0 12px 22px; }
     figure { margin: 0; }
-    figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--surface); }
     figcaption { margin-top: 6px; font: 13px/1.4 system-ui, sans-serif; color: var(--gris); }
 
-    .citation { clear: both; width: 56%; margin: 26px auto; padding: 16px 20px; border-left: 4px solid var(--accent);
-                background: #f3eee5; font-style: italic; font-size: 19px; border-radius: 0 10px 10px 0; }
-    .citation cite { display: block; margin-top: 6px; font: normal 13px system-ui, sans-serif; color: var(--gris); }
+    mark { background: #dff4f8; color: #14566b; padding: 0 3px; border-radius: 3px; }
+    .portal-art { position: relative; display: grid; place-items: center; width: 230px; height: 154px; overflow: hidden;
+                  border: 1px solid #35516b; border-radius: 14px; background: radial-gradient(ellipse at center, #1d3851 0, #101c2c 64%, #0c1420 100%); }
+    .portal-ring { display: block; width: 82px; height: 120px; border: 9px solid #f29b45; border-radius: 50%; transform: perspective(90px) rotateY(-12deg);
+                   box-shadow: 0 0 18px #ee874c, inset 0 0 16px #ee874c; }
+    .portal-ring--blue { position: absolute; top: 50%; left: 50%; width: 58px; height: 88px; border-color: #51d6ef;
+                         transform: translate(34px, -50%) perspective(90px) rotateY(12deg);
+                         box-shadow: 0 0 16px #51d6ef, inset 0 0 12px #51d6ef; }
 
-    mark { background: #ffe9a8; padding: 0 2px; border-radius: 3px; }
-    .figure-zone { float: right; width: 260px; margin: 6px 0 12px 22px; }
-
-    .outils { padding-top: 110px; display: flex; flex-direction: column; gap: 18px; }
-    .carte { padding: 16px 16px 14px; background: #fff; border: 1px solid #e6e1d8; border-radius: 12px;
+    .outils { padding-top: 26px; display: flex; flex-direction: column; gap: 18px; }
+    .carte { padding: 16px 16px 14px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px;
              font: 14px/1.5 system-ui, sans-serif; }
-    .carte__titre { margin: 0 0 8px; font: 700 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+    .carte__titre { margin: 0 0 8px; font: 700 12px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
     .carte p { margin: 0 0 12px; }
-    .bouton-commencer { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #1f9d55; color: #fff; font-size: 16px; }
+    .bouton-commencer { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 16px; }
     .outils-liste { display: flex; flex-wrap: wrap; gap: 14px 10px; align-items: center; }
-    .outils-liste button { padding: 9px 12px; border: 1px solid #d9d3c7; border-radius: 8px; background: #fff; color: var(--encre); }
-    .btn-surligner { border-color: #a9c1f2 !important; background: #eef3ff !important; }
+    .outils-liste button { padding: 9px 12px; border: 1px solid #d9e1e8; border-radius: 8px; background: #fff; color: var(--encre); }
+    .btn-surligner { border-color: #85cbd9 !important; background: #e8f7fa !important; }
     .reglage { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 0; }
     .reglage input { flex: 1; }
-    .savoir { position: relative; width: 100%; }
-    .savoir summary { cursor: pointer; padding: 8px 10px; border-radius: 8px; background: #f3eee5; font-weight: 600; }
-    /* Le contenu s'affiche par-dessus la page : ouvrir le menu ne décale pas la mise en page. */
-    .savoir__contenu { position: absolute; z-index: 2; left: 0; right: 0; top: 100%; margin-top: 6px; padding: 12px;
-                       background: #fff; border: 1px solid #e6e1d8; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
 
-    .reactions { width: 1158px; margin: 30px auto 0; padding: 26px 0 0; min-height: 760px; border-top: 1px solid #e6e1d8;
+    .reactions { width: 1158px; margin: 38px auto 0; padding: 26px 0 34px; border-top: 1px solid var(--bordure);
                  font: 15px/1.5 system-ui, sans-serif; color: var(--gris); }
-    .reactions h2 { margin: 0 0 6px; font: 700 20px/1.2 Georgia, serif; color: var(--encre); }
-    .site-pied { padding: 26px 48px; background: #1f2430; color: #c9ccd3; font: 13px/1.5 system-ui, sans-serif; }
-    .site-pied a { color: #fff; }
+    .reactions h2 { margin: 0 0 6px; font: 700 20px/1.2 system-ui, sans-serif; color: var(--encre); }
+    .site-pied { padding: 26px 48px; background: #f0f2f4; border-top: 1px solid var(--bordure); color: #5b6470; font: 13px/1.5 system-ui, sans-serif; }
+    .site-pied a { color: var(--accent); }
   </style>
 
   <!-- ===== Jeu Pingu : une feuille de style + un script, rien d'autre ===== -->
@@ -80,12 +86,12 @@
 <body>
 
   <header class="site-entete">
-    <a class="logo" href="#">Le Carnet <em>des</em> Inventions</a>
+    <a class="logo" href="#">APERTURE <em>LABS</em></a>
     <nav>
-      <button type="button">Accueil</button>
-      <button type="button">Inventions</button>
-      <button type="button">Inventeurs</button>
-      <button type="button" class="btn-abonner">S'abonner</button>
+      <button type="button">Le jeu</button>
+      <button type="button">Technologies</button>
+      <button type="button">Dossiers</button>
+      <button type="button" class="btn-abonner">Accès test</button>
     </nav>
   </header>
 
@@ -93,89 +99,67 @@
     <aside class="sommaire">
       <h2>Sommaire</h2>
       <ol>
-        <li>Une mine venue d'Angleterre</li>
-        <li>L'idée de Conté</li>
-        <li>Habiller la mine</li>
-        <li>Du dur au tendre</li>
+        <li>Le programme reprend</li>
+        <li>Un laboratoire sans limites</li>
+        <li>Deux portails, une solution</li>
+        <li>Le test vous attend</li>
       </ol>
     </aside>
 
     <article id="article" class="article">
-      <p class="rubrique">Histoire des objets</p>
-      <h1>Le crayon à papier, une mine d'idées</h1>
-      <p class="chapo">Il tient dans la main, ne coule pas et s'efface d'un coup de gomme. Derrière cet objet banal se cache une histoire de bergers, de guerre et de chimie.</p>
-      <p class="signature">Par la rédaction · 5 min de lecture</p>
+      <p class="rubrique">Aperture Laboratories · lancement mondial 2042</p>
+      <h1>Portal 3</h1>
+      <p class="chapo">Le centre de tests rouvre ses portes. Traversez des salles impossibles, reliez les espaces et découvrez jusqu'où peut aller votre esprit scientifique.</p>
+      <p class="signature">Le prochain chapitre du programme Portal · disponible en 2042</p>
 
-      <!-- Classe « poussable » : Pingu peut déplacer cette figure. -->
-      <figure id="fig-crayon" class="figure-flottante poussable">
-        <img src="images/crayon.svg" alt="Un crayon à papier taillé, avec sa gomme" width="230" height="150">
-        <figcaption>Le crayon hexagonal ne roule pas.</figcaption>
+      <figure id="fig-portails" class="figure-flottante poussable">
+        <div class="portal-art" role="img" aria-label="Illustration de deux portails lumineux dans un laboratoire">
+          <span class="portal-ring"></span>
+          <span class="portal-ring portal-ring--blue"></span>
+        </div>
+        <figcaption>Deux entrées. Une seule façon d'avancer.</figcaption>
       </figure>
 
-      <h2>Une mine venue d'Angleterre</h2>
-      <!-- Classe « tomber » + couleur : chaque lettre tombera, en rouge. -->
-      <p id="p-mine" class="tomber tomber--rouge">Vers le milieu du XVI<sup>e</sup> siècle, on découvre dans la vallée de Borrowdale, en Angleterre, un gisement de graphite d'une pureté exceptionnelle. On le prend pour du plomb : il laisse une trace grise et brillante, et l'expression « mine de plomb » nous est restée. Taillé en baguettes et enveloppé de ficelle, il sert d'abord à marquer les moutons, puis gagne les ateliers des dessinateurs.</p>
+      <h2>Le programme reprend</h2>
+      <p id="p-mine" class="tomber tomber--rouge">En 2042, Aperture Laboratories lance une nouvelle génération de tests. Les installations ont changé, les protocoles aussi, mais une règle demeure : chaque problème possède une solution — même si elle se trouve de l'autre côté de la salle.</p>
 
-      <h2>L'idée de Conté</h2>
-      <p id="p-conte" class="tomber tomber--bleu">À la fin du XVIII<sup>e</sup> siècle, la France en guerre ne reçoit plus le graphite anglais. Nicolas-Jacques Conté trouve la parade en 1795 : il broie un graphite ordinaire, le mélange à de l'argile, façonne des baguettes et les cuit au four. En dosant l'argile, il règle la dureté de la mine. Le procédé est si efficace qu'on l'utilise encore aujourd'hui.</p>
+      <h2>Un laboratoire sans limites</h2>
+      <p id="p-conte" class="tomber tomber--bleu">Chaque chambre met à l'épreuve votre sens de l'observation et votre capacité à penser en trois dimensions. Les surfaces de test réagissent à vos portails : prenez de l'élan, détournez la gravité et transformez l'architecture en outil.</p>
 
-      <!-- Classe « solide » : les lettres s'y posent comme sur une étagère. -->
-      <blockquote id="citation" class="citation solide">
-        « L'encre la plus pâle vaut mieux que la meilleure mémoire. »
-        <cite>Proverbe</cite>
-      </blockquote>
+      <h2>Deux portails, une solution</h2>
+      <p id="p-habiller" class="tomber">Reliez deux points de l'espace et exploitez chaque angle. Les nouveaux environnements de test mêlent plateformes mobiles, champs d'énergie et mécanismes expérimentaux. <mark class="zone-peinture zone-peinture--rouge">Observez, expérimentez, recommencez</mark> : la curiosité reste votre meilleur équipement.</p>
 
-      <!-- Classe « zone-peinture--bleu » : les lettres qui traversent la figure deviennent bleues. -->
-      <figure id="fig-durete" class="figure-zone zone-peinture zone-peinture--bleu">
-        <img src="images/durete.svg" alt="Échelle de dureté des mines, de 4H à 4B" width="260" height="170">
-        <figcaption>De la mine dure (H) à la mine tendre (B).</figcaption>
-      </figure>
-
-      <h2>Habiller la mine</h2>
-      <!-- Sans classe de couleur : lettres « neutres », qui traversent tous les traits.
-           Le <mark> est une zone de repeinture rouge. -->
-      <p id="p-habiller" class="tomber">Reste à protéger cette mine fragile. On la glisse entre deux demi-baguettes de bois tendre, souvent du cèdre, que l'on colle puis que l'on taille en six pans pour que le crayon ne roule pas. <mark class="zone-peinture zone-peinture--rouge">En 1858, l'Américain Hymen Lipman fait breveter un crayon muni d'une gomme</mark> : l'outil qui écrit sait désormais effacer.</p>
-
-      <h2>Du dur au tendre</h2>
-      <p>La lettre H, pour « hard », désigne une mine dure qui trace un trait fin et clair ; la lettre B, pour « black », une mine tendre et foncée. Entre les deux, le HB reste le compagnon des écoliers. Plus la pâte contient d'argile, plus la mine est dure.</p>
+      <h2>Le test vous attend</h2>
+      <p>Seul ou accompagné, chaque parcours vous réserve de nouvelles expériences. Votre dossier de candidature est déjà ouvert. Veuillez garder vos mains à l'intérieur du laboratoire pendant toute la durée du test.</p>
     </article>
 
     <aside class="outils">
       <div class="carte">
-        <p class="carte__titre">Mode jeu</p>
-        <p>Pingu veut ranger les lettres de cet article. Déplace-le avec <b>Z Q S D</b>, prépare le terrain, puis fais-lui toucher ce bouton.</p>
-        <!-- Le bouton « commencer » (sélecteur donné par data-bouton sur la balise script). -->
-        <button type="button" class="bouton-commencer">▶ Commencer</button>
+        <p class="carte__titre">Simulation de test</p>
+        <p>Guide Pingu avec <b>Z Q S D</b>, trace des passerelles avec les crayons et aide-le à trier les données du laboratoire.</p>
+        <button type="button" class="bouton-commencer">▶ Lancer le test</button>
       </div>
 
       <div class="carte">
-        <p class="carte__titre">Outils de lecture</p>
+        <p class="carte__titre">Commandes de test</p>
         <div class="outils-liste">
-          <!-- Éléments interactifs : leur effet est décrit dans le niveau (data-effet). -->
-          <button type="button" id="btn-partager" class="interactif" data-effet="trappe">Partager</button>
-          <!-- Bouton de peinture : repeint en bleu les lettres de sa portée. -->
-          <button type="button" id="btn-surligner" class="btn-surligner bouton-peinture bouton-peinture--bleu">Surligner</button>
-          <!-- Poussable : un simple bouton qu'on peut déplacer. -->
-          <button type="button" id="btn-aime" class="poussable">♥ J'aime</button>
-          <label class="reglage">Souffle
+          <button type="button" id="btn-surligner" class="btn-surligner bouton-peinture bouton-peinture--bleu">Portail bleu</button>
+          <button type="button" id="btn-aime" class="poussable">♥ Favori</button>
+          <label class="reglage">Flux d'air
             <input id="curseur-souffle" class="interactif" data-effet="vent" type="range" min="-10" max="10" step="1" value="0">
           </label>
-          <details id="savoir" class="savoir interactif" data-effet="passage">
-            <summary>Le saviez-vous ?</summary>
-            <div class="savoir__contenu">Une mine HB peut tracer une ligne de plusieurs dizaines de kilomètres avant d'être usée.</div>
-          </details>
         </div>
       </div>
     </aside>
   </div>
 
   <section class="reactions">
-    <h2>Réactions</h2>
-    <p>Aucun commentaire pour l'instant. Soyez le premier à réagir.</p>
+    <h2>Le dossier de test</h2>
+    <p>Un nouveau chapitre du programme Portal. Ouverture des installations : 2042.</p>
   </section>
 
   <footer class="site-pied">
-    Le Carnet des Inventions — site d'exemple pour le jeu Pingu. <a href="#">Mentions légales</a> · <a href="#">Contact</a>
+    Aperture Laboratories · Programme Portal · 2042. <a href="#">Mentions légales</a> · <a href="#">Contact</a>
   </footer>
 </body>
 </html>
