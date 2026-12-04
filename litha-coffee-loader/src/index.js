@@ -207,10 +207,11 @@ export class CoffeeLoader {
         <p class="litha-coffee-loader__kicker">Litha</p>
         <h2 class="litha-coffee-loader__title" id="${titleId}">Préparation du café</h2>
         <p class="litha-coffee-loader__message" data-message></p>
-        <div data-machine-host></div>
-        <div class="litha-coffee-loader__meter">
-          <div class="litha-coffee-loader__track" aria-hidden="true"><span data-meter></span></div>
-          <p class="litha-coffee-loader__percent"><span data-progress-label>0</span> %</p>
+        <div data-machine-host>
+          <div class="litha-coffee-loader__meter">
+            <p class="litha-coffee-loader__percent"><span data-progress-label>0</span> %</p>
+            <div class="litha-coffee-loader__track" aria-hidden="true"><span data-meter></span></div>
+          </div>
         </div>
       </div>
     `;

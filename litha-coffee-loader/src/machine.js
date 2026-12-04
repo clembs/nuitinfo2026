@@ -433,7 +433,7 @@ add(rbox(2.4,2.6,.5,.1),new THREE.MeshPhysicalMaterial({color:0xcfe9f2,transpare
 add(rbox(2.2,1.7,.4,.06),new THREE.MeshPhysicalMaterial({color:0x6bb8dd,transparent:true,opacity:.45,roughness:.05}),0,.95,-1.8);
 add(rbox(2.95,1.72,.08,.14,.02),black,0,3.58,1.02);
 const SW=1024,SH=576,sc=cvs(SW,SH,()=>{});const scTex=tex(sc);
-const screen=new THREE.Mesh(new THREE.PlaneGeometry(2.7,2.7*SH/SW),new THREE.MeshBasicMaterial({map:scTex,toneMapped:false}));
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(2.85,2.85*SH/SW),new THREE.MeshBasicMaterial({map:scTex,toneMapped:false}));
 screen.position.set(0,3.58,1.07);machine.add(screen);
 const decal=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),logoMat);decal.position.set(-1.2,1.25,-.085);machine.add(decal);
 add(rbox(.8,.03,.02,.01,.005),chrome,1.2,2.25,1.0);
@@ -486,7 +486,7 @@ const bodyG=new THREE.Group();bodyG.position.set(0,-.9,-.5);pivot.add(bodyG);
 const pts=[[0,0],[.34,0],[.42,.03],[.5,.9],[.46,.9],[.37,.14],[0,.14]].map(p=>new THREE.Vector2(p[0],p[1]));
 const glassM=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0,metalness:0,transparent:true,opacity:.16,clearcoat:1,clearcoatRoughness:0,envMapIntensity:2.6,side:THREE.DoubleSide,depthWrite:false});
 const cupMesh=new THREE.Mesh(new THREE.LatheGeometry(pts,64),glassM);cupMesh.renderOrder=3;bodyG.add(cupMesh);
-const grab=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,1.5,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));grab.position.y=.55;bodyG.add(grab);
+const grab=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.15,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));grab.position.y=.55;bodyG.add(grab);
 const handle=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,12,32),glassM);handle.position.set(.54,.52,0);handle.renderOrder=3;bodyG.add(handle);
 const hl=new THREE.Mesh(new THREE.CylinderGeometry(.506,.426,.84,32,1,true,-1.5,.3),new THREE.MeshBasicMaterial({map:tex(cvs(32,256,(g)=>{const q=g.createLinearGradient(0,0,32,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.8)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,32,256)}),0),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
 hl.position.y=.46;hl.renderOrder=4;bodyG.add(hl);
@@ -616,7 +616,7 @@ const dropHint=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(cvs(640,160,(g
 dropHint.position.set(PLANT.x,1.45,PLANT.z);dropHint.scale.set(2.15,.54,1);scene.add(dropHint);
 
 // ---------- État ----------
-const SPOUT={x:0,z:.5},TRAY_Y=TT+.39,REST={x:1.85,z:.55,y:TT},STREAM_TOP=TT+1.8,DRAG_Y=TT+.8;
+const SPOUT={x:0,z:.5},TRAY_Y=TT+.39,REST={x:1.85,z:1.52,y:TT},STREAM_TOP=TT+1.8,DRAG_Y=TT+.8;
 cup.position.set(REST.x,REST.y,REST.z);const cupB=blob(1.5,1.5,.5);
 let mode='rest',filling=false,progress=0,msg='',lastPct=-1,tilt=0,tiltT=0,pr={s:-1,t:0};
 let fillPulse=0,held=false;
@@ -660,42 +660,50 @@ function drawScreen(){
   g.textAlign='right';g.textBaseline='alphabetic';g.font='600 24px system-ui,sans-serif';g.fillStyle=msg?'#ffb86b':'#9fd6b5';g.fillText(status(),SW-24,52);
   DRINKS.forEach((d,i)=>{
     const x=24+(i%4)*248,y=84+((i/4)|0)*112,w=236,h=100,on=i===sel;
-    g.fillStyle=on?themeAccent:'#163325';rr(g,x,y,w,h,18);g.fill();g.lineWidth=on?3:1.5;g.strokeStyle=on?'#c9f2d9':'#2c5a42';g.stroke();
-    g.fillStyle='rgba(255,255,255,.18)';rr(g,x+18,y+16,40,68,8);g.fill();
-    let cy=y+h-18;d.b.forEach(([c,f])=>{const hh=f*60*d.v/.92;g.fillStyle=hx(c);g.fillRect(x+21,cy-hh,34,hh);cy-=hh});
-    g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.font='600 22px system-ui,sans-serif';
-    const p=d.n.split(' ');if(p.length>1){g.fillText(p[0],x+72,y+h/2-14);g.fillText(p.slice(1).join(' '),x+72,y+h/2+14)}else g.fillText(d.n,x+72,y+h/2);
+    g.fillStyle='rgba(0,0,0,.35)';rr(g,x+3,y+4,w,h,18);g.fill();
+    g.fillStyle=on?'#fff8ea':'#f4efe4';rr(g,x,y,w,h,18);g.fill();
+    g.lineWidth=on?7:4;g.strokeStyle=on?'#e2a322':'#143814';g.stroke();
+    g.fillStyle=on?'#143814':'#d7cbb8';rr(g,x+16,y+14,44,72,8);g.fill();
+    let cy=y+h-16;d.b.forEach(([c,f])=>{const hh=f*64*d.v/.92;g.fillStyle=hx(c);g.fillRect(x+20,cy-hh,36,hh);cy-=hh});
+    g.fillStyle='#143814';g.textAlign='left';g.textBaseline='middle';g.font='700 28px system-ui,sans-serif';
+    const p=d.n.split(' ');if(p.length>1){g.fillText(p[0],x+72,y+h/2-16);g.fillText(p.slice(1).join(' '),x+72,y+h/2+16)}else g.fillText(d.n,x+72,y+h/2);
     regions.push({x,y,w,h,a:'d'+i})});
   g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#d6efe0';g.font='500 22px system-ui,sans-serif';g.fillText(DRINKS[sel].n,26,452);
   g.textAlign='right';g.fillText(Math.round(progress*100)+' %',SW-26,452);
   g.fillStyle='#1d3b2c';rr(g,24,462,976,12,6);g.fill();if(progress>0){g.fillStyle=themeCrema||themeAccent;rr(g,24,462,Math.max(12,976*progress),12,6);g.fill()}
-  g.fillStyle=filling?(themeCrema||'#c98a2b'):progress>=1?'#3a4a42':themeAccent;rr(g,24,486,976,76,20);g.fill();
-  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 34px system-ui,sans-serif';g.fillText(mainLabel(),512,486+39);
+  g.fillStyle=filling?'#e2a322':progress>=1?'#3a4a42':'#143814';rr(g,24,486,976,76,20);g.fill();
+  g.lineWidth=5;g.strokeStyle='#fff8ea';g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 40px system-ui,sans-serif';g.fillText(mainLabel(),512,486+39);
   regions.push({x:24,y:486,w:976,h:76,a:'main'});
   scTex.needsUpdate=true}
 function screenHit(){const h=ray.intersectObject(screen)[0];if(!h)return null;
   const x=h.uv.x*SW,y=(1-h.uv.y)*SH;return regions.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)||{a:''}}
 
 // ---------- Souris ----------
-let th=.38,ph=1.08,rad=14.2;const target=new THREE.Vector3(0,TT+1.15,.55);
-let orbit=false,dragCup=false,lx=0,ly=0;
+let th=.38,ph=1.08,rad=11.4;const target=new THREE.Vector3(0,TT+1.35,.55);
+let orbit=false,dragCup=false,dragPending=false,downX=0,downY=0,lx=0,ly=0;
+const DRAG_SLOP=18,SPOUT_HOLD=1.05;
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-DRAG_Y),hit=new THREE.Vector3();
 function setRay(e){const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera)}
 const hitCup=()=>mode!=='pour'&&ray.intersectObjects([cupMesh,handle,grab]).length>0;
 canvas.addEventListener('pointerdown',e=>{
   canvas.setPointerCapture(e.pointerId);setRay(e);const s=screenHit();
   if(s&&s.a)act(s.a);
-  else if(!s&&hitCup()){dragCup=true;filling=false;mode='drag';ring.visible=true;canvas.style.cursor='grabbing';ui()}
+  else if(!s&&!filling&&mode!=='pour'&&hitCup()){dragPending=true;downX=e.clientX;downY=e.clientY}
   else if(!s&&!reducedMotion){orbit=true;lx=e.clientX;ly=e.clientY;canvas.style.cursor='grabbing'}});
 canvas.addEventListener('pointermove',e=>{
   setRay(e);
-  if(dragCup){if(ray.ray.intersectPlane(plane,hit)){dragT.x=hit.x;dragT.z=hit.z;resolve(dragT)}}
-  else if(orbit&&!reducedMotion){th-=(e.clientX-lx)*.008;ph=Math.min(1.5,Math.max(.3,ph-(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY}
-  else{const s=screenHit();canvas.style.cursor=(s&&s.a)?'pointer':(mode!=='pour'&&hitCup())?'grab':'default'}});
+  if(dragPending&&!dragCup&&Math.hypot(e.clientX-downX,e.clientY-downY)>DRAG_SLOP){
+    dragCup=true;dragPending=false;mode='drag';dragT.x=cup.position.x;dragT.z=cup.position.z;ring.visible=true;canvas.style.cursor='grabbing';ui();
+  }
+  if(dragCup){if(ray.ray.intersectPlane(plane,hit)){dragT.x+=(hit.x-dragT.x)*.35;dragT.z+=(hit.z-dragT.z)*.35;resolve(dragT)}}
+  else if(orbit&&!reducedMotion){th-=(e.clientX-lx)*.004;ph=Math.min(1.5,Math.max(.3,ph-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY}
+  else{const s=screenHit();canvas.style.cursor=(s&&s.a)?'pointer':(mode!=='pour'&&!filling&&hitCup())?'grab':'default'}});
 function release(){if(dragCup){dragCup=false;ring.visible=false;
     if(nearPlant(dragT)&&liq>1e-3){mode='rest';startPour();}
     else if(nearPlant(dragT)){mode='rest';flash('La tasse est vide. Préparez un café, puis déposez-la sur la pousse.');}
-    else{mode=Math.hypot(dragT.x-SPOUT.x,dragT.z-SPOUT.z)<.38?'under':'rest';ui()}}orbit=false;canvas.style.cursor='default'}
+    else{mode=Math.hypot(dragT.x-SPOUT.x,dragT.z-SPOUT.z)<SPOUT_HOLD?'under':'rest';ui()}}
+  dragPending=false;orbit=false;canvas.style.cursor='default'}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
 canvas.addEventListener('wheel',e=>{if(reducedMotion)return;e.preventDefault();rad=Math.min(19,Math.max(6,rad+e.deltaY*.01))},{passive:false});
 let ro=null;
@@ -713,7 +721,7 @@ function loop(){
   if(loaderHidden()){loopOn=false;return}
   requestAnimationFrame(loop);
   reducedMotion=readReduced();
-  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,k=reducedMotion?1:Math.min(1,dt*12);
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,k=reducedMotion?1:1-Math.exp(-dt*(mode==='drag'?6:2.6));
   themeAcc+=dt;if(themeAcc>.45){themeAcc=0;syncTheme();}
   let tx,tz,ty;
   if(mode==='drag'){tx=dragT.x;tz=dragT.z;ty=DRAG_Y}
@@ -787,7 +795,7 @@ function setDrink(name){
 function setProgress(percent){
   const next=Math.max(0,Math.min(100,Number(percent)||0))/100;
   const rising=next>progress+0.0005;
-  if(rising&&mode!=='under'&&mode!=='pour')return;
+  if(next>0&&mode!=='drag'&&mode!=='pour')mode='under';
   progress=next;
   liq=progress*maxE();
   if(progress<=1e-4){liq=0;filling=false;hot=0;fillPulse=0;held=false;}

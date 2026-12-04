@@ -127,9 +127,7 @@
 }
 
 .litha-coffee-loader__meter {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: none;
 }
 
 .litha-coffee-loader__track {
@@ -152,11 +150,12 @@
 
 .litha-coffee-loader__percent {
   flex: none;
-  min-width: 3.2em;
+  min-width: 3.4em;
+  margin: 0;
   color: var(--litha-ink);
-  font: 700 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 700 22px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: left;
 }
 
 .litha-coffee-loader canvas {
