@@ -3,9 +3,55 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Litha Coffee Loading</title>
+    <title>Litha Coffee Loading — Démo</title>
+    <style>
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: #1c2e24;
+        background: #e7f0e4;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      .museum { padding: 28px; }
+
+      .visit {
+        border: 1px solid #1c2e24;
+        background: #1c2e24;
+        color: #f4efe4;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .litha-coffee-loader__kicker,
+      .litha-coffee-loader__title,
+      .litha-coffee-loader__message,
+      .litha-coffee-loader__meter,
+      .litha-coffee-loader .lm__hud {
+        display: none;
+      }
+
+      .litha-coffee-loader__dialog {
+        width: min(1100px, 100%);
+        padding: 12px;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .litha-coffee-loader [data-machine-host] {
+        height: min(92vh, 900px);
+      }
+    </style>
   </head>
   <body>
+    <main class="museum">
+      <button type="button" class="visit" id="page-target" data-testid="page-target">Visiter la collection</button>
+      <p>Clics reçus par la page : <strong id="page-clicks" data-testid="page-clicks">0</strong></p>
+    </main>
     <script type="module" src="./demo.js"></script>
   </body>
 </html>

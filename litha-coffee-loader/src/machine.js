@@ -151,7 +151,7 @@ const MACHINE_CSS = `
 .lm__kicker{margin:0 0 4px;font:700 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1b431b}
 .lm__egg h2{margin:0 0 6px;color:#1f3d2f;font:700 18px/1.2 system-ui,sans-serif}
 .lm__egg p{margin:0;font:400 13px/1.45 system-ui,sans-serif}
-.lm__hud{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.lm__hud{display:none}
 .lm__panel{width:min(460px,100%);padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.88);box-shadow:0 8px 30px rgba(31,61,47,.2);backdrop-filter:blur(10px)}
 .lm__top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px}
 .lm__status{min-width:0}
@@ -486,6 +486,7 @@ const bodyG=new THREE.Group();bodyG.position.set(0,-.9,-.5);pivot.add(bodyG);
 const pts=[[0,0],[.34,0],[.42,.03],[.5,.9],[.46,.9],[.37,.14],[0,.14]].map(p=>new THREE.Vector2(p[0],p[1]));
 const glassM=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0,metalness:0,transparent:true,opacity:.16,clearcoat:1,clearcoatRoughness:0,envMapIntensity:2.6,side:THREE.DoubleSide,depthWrite:false});
 const cupMesh=new THREE.Mesh(new THREE.LatheGeometry(pts,64),glassM);cupMesh.renderOrder=3;bodyG.add(cupMesh);
+const grab=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,1.5,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));grab.position.y=.55;bodyG.add(grab);
 const handle=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,12,32),glassM);handle.position.set(.54,.52,0);handle.renderOrder=3;bodyG.add(handle);
 const hl=new THREE.Mesh(new THREE.CylinderGeometry(.506,.426,.84,32,1,true,-1.5,.3),new THREE.MeshBasicMaterial({map:tex(cvs(32,256,(g)=>{const q=g.createLinearGradient(0,0,32,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.8)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,32,256)}),0),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
 hl.position.y=.46;hl.renderOrder=4;bodyG.add(hl);
@@ -600,7 +601,7 @@ function layoutSprout(){
   if(growth>=1)showEgg()}
 layoutSprout();
 let eggShown=false;
-function showEgg(){if(eggShown)return;eggShown=true;const egg=$('egg');if(!egg)return;egg.hidden=false;if(reducedMotion)egg.classList.add('is-in');else requestAnimationFrame(()=>egg.classList.add('is-in'))}
+function showEgg(){if(eggShown)return;eggShown=true;const egg=$('egg');if(egg){egg.hidden=false;if(reducedMotion)egg.classList.add('is-in');else requestAnimationFrame(()=>egg.classList.add('is-in'))}const node=loaderNode();if(node)node.dispatchEvent(new CustomEvent('litha-tree-grown',{bubbles:true}))}
 const sTex=tex(cvs(64,64,(g)=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,.9)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}));
 const steam=[];for(let i=0;i<18;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:sTex,transparent:true,depthWrite:false,opacity:0}));s.userData={life:99,max:2.4+Math.random()};scene.add(s);steam.push(s)}
 let hot=0,steamAcc=0;
@@ -680,21 +681,21 @@ let th=.38,ph=1.08,rad=14.2;const target=new THREE.Vector3(0,TT+1.15,.55);
 let orbit=false,dragCup=false,lx=0,ly=0;
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-DRAG_Y),hit=new THREE.Vector3();
 function setRay(e){const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera)}
-const hitCup=()=>mode!=='pour'&&ray.intersectObjects([cupMesh,handle]).length>0;
+const hitCup=()=>mode!=='pour'&&ray.intersectObjects([cupMesh,handle,grab]).length>0;
 canvas.addEventListener('pointerdown',e=>{
   canvas.setPointerCapture(e.pointerId);setRay(e);const s=screenHit();
   if(s&&s.a)act(s.a);
-  else if(!s&&!filling&&hitCup()){dragCup=true;mode='drag';ring.visible=true;canvas.style.cursor='grabbing';ui()}
+  else if(!s&&hitCup()){dragCup=true;filling=false;mode='drag';ring.visible=true;canvas.style.cursor='grabbing';ui()}
   else if(!s&&!reducedMotion){orbit=true;lx=e.clientX;ly=e.clientY;canvas.style.cursor='grabbing'}});
 canvas.addEventListener('pointermove',e=>{
   setRay(e);
   if(dragCup){if(ray.ray.intersectPlane(plane,hit)){dragT.x=hit.x;dragT.z=hit.z;resolve(dragT)}}
   else if(orbit&&!reducedMotion){th-=(e.clientX-lx)*.008;ph=Math.min(1.5,Math.max(.3,ph-(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY}
-  else{const s=screenHit();canvas.style.cursor=(s&&s.a)?'pointer':(!filling&&hitCup())?'grab':'default'}});
+  else{const s=screenHit();canvas.style.cursor=(s&&s.a)?'pointer':(mode!=='pour'&&hitCup())?'grab':'default'}});
 function release(){if(dragCup){dragCup=false;ring.visible=false;
     if(nearPlant(dragT)&&liq>1e-3){mode='rest';startPour();}
     else if(nearPlant(dragT)){mode='rest';flash('La tasse est vide. Préparez un café, puis déposez-la sur la pousse.');}
-    else{mode=Math.hypot(dragT.x-SPOUT.x,dragT.z-SPOUT.z)<.9?'under':'rest';ui()}}orbit=false;canvas.style.cursor='default'}
+    else{mode=Math.hypot(dragT.x-SPOUT.x,dragT.z-SPOUT.z)<.38?'under':'rest';ui()}}orbit=false;canvas.style.cursor='default'}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
 canvas.addEventListener('wheel',e=>{if(reducedMotion)return;e.preventDefault();rad=Math.min(19,Math.max(6,rad+e.deltaY*.01))},{passive:false});
 let ro=null;
@@ -739,6 +740,13 @@ function loop(){
   const hs=reducedMotion?1:(progress>=1?1.12:1);dropHint.scale.set(2.15*hs,.54*hs,1);
   // remplissage
   if(fillPulse>0)fillPulse=Math.max(0,fillPulse-dt);
+  if(filling&&mode!=='under'){filling=false;ui();}
+  else if(filling&&mode==='under'&&progress<1){
+    liq=Math.min(maxE(),liq+dt*(reducedMotion?maxE()*8:maxE()*.2));
+    progress=maxE()>0?liq/maxE():0;hot=1;
+    const pc=Math.round(progress*100);if(pc!==lastPct){lastPct=pc;ui();}
+    if(progress>=1){progress=1;liq=maxE();filling=false;ui();}
+  }
   if(filling&&progress>=1)filling=false;
   updateLiquid();
   if(pr.s>=0&&maxE()>0){progress=Math.max(0,liq/maxE());const pc=Math.round(progress*100);if(pc!==lastPct){lastPct=pc;ui()}}
@@ -779,6 +787,7 @@ function setDrink(name){
 function setProgress(percent){
   const next=Math.max(0,Math.min(100,Number(percent)||0))/100;
   const rising=next>progress+0.0005;
+  if(rising&&mode!=='under'&&mode!=='pour')return;
   progress=next;
   liq=progress*maxE();
   if(progress<=1e-4){liq=0;filling=false;hot=0;fillPulse=0;held=false;}
