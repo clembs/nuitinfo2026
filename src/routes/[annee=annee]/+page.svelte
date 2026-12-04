@@ -18,6 +18,8 @@
   messageVide="Aucune invention n'est encore recensée pour cette année."
 />
 
+<a href="/">Retour à la liste des inventions</a>
+
 <style lang="scss">
   h1 {
     margin-block-end: 2rem;

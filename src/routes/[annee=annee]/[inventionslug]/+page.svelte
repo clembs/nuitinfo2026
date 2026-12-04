@@ -13,7 +13,23 @@
 
 <svelte:head>
   <title>{invention.titre}</title>
+  <script src="pingu-jeu.js" data-niveau="mon-niveau" defer>
+    window.PinguNiveaux = [
+      {
+        id: 'mon-niveau',
+        crayons: { rouge: { traits: 3, longueur: 900 } }
+      }
+    ];
+  </script>
+
+  <script src="pingu-jeu.js" data-niveau="mon-niveau" defer></script>
 </svelte:head>
+
+<div id="bac-rouge" class="recipient rouge"></div>
+<div id="bac-vert" class="recipient vert"></div>
+
+<p class="tomber tomber--rouge">À découvrir : {invention.titre}</p>
+<p class="tomber tomber--vert">Cette invention date de {annee}.</p>
 
 <ArticleAvecFiche libelleFiche="Fiche de l'invention" imageUrl={invention.imageUrl}>
   {#snippet entete()}
