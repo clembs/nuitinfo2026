@@ -12,6 +12,33 @@ body {
   padding: 20px;
 }
 
+.page.is-closed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 0;
+}
+
+.page.is-closed .visit,
+.page.is-closed .clicks {
+  display: none;
+}
+
+.npm {
+  display: none;
+  background: #143814;
+  color: #fff8ef;
+  padding: 16px 56px;
+  font: 700 18px/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.page.is-closed .npm {
+  display: inline-block;
+}
+
 .visit {
   border: 0;
   border-radius: 999px;

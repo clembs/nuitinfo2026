@@ -87,7 +87,10 @@ loader.stop = function () {
   return result;
 };
 
-bar.querySelector('[data-close]').addEventListener('click', () => loader.stop());
+bar.querySelector('[data-close]').addEventListener('click', () => {
+  loader.stop();
+  document.querySelector('.page').classList.add('is-closed');
+});
 soundInput.addEventListener('change', () => loader.show({ sound: soundInput.checked }));
 
 pageTarget.addEventListener('click', () => {
