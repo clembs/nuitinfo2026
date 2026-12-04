@@ -40,7 +40,9 @@
           })}
         >
           <article>
-            <img src={invention.imageUrl} alt="" loading="lazy" />
+            {#if invention.imageUrl}
+              <img src={invention.imageUrl} alt="" loading="lazy" />
+            {/if}
             <svelte:element this={baliseTitre}>{invention.titre}</svelte:element>
             {#if afficherAnnee}
               <p class="annee"><time>{invention.annee.annees}</time></p>

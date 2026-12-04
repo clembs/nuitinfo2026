@@ -32,7 +32,9 @@
 
   <!-- Fiche récapitulative, à la manière des infobox de Wikipédia -->
   <aside aria-label={libelleFiche}>
-    <img src={imageUrl} alt="" class={formatImage} />
+    {#if imageUrl}
+      <img src={imageUrl} alt="" class={formatImage} />
+    {/if}
     <dl>
       {@render fiche()}
     </dl>
