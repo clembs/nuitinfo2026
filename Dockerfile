@@ -19,5 +19,5 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/build ./build
 
 USER node
-EXPOSE 3000
+EXPOSE 6767
 CMD ["node", "build"]

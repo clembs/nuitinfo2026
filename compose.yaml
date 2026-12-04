@@ -25,10 +25,10 @@ services:
     build: .
     restart: always
     ports:
-      - 3000:3000
+      - 6767:6767
     environment:
-      DATABASE_URL: mysql://root:mysecretpassword@db:3306/local?allowPublicKeyRetrieval=true
-      ORIGIN: http://localhost:3000
+      DATABASE_URL: mysql://root:mysecretpassword@db:3306/local?allowPublicKeyRetrieval=true  
+      ORIGIN: http://localhost:6767
     depends_on:
       db:
         condition: service_healthy
