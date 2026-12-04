@@ -13,6 +13,20 @@
 
   </style>
   <link rel="stylesheet" href="pingu-jeu.css">
+  <script>
+    window.PinguNiveaux = [{
+      id: 'tri-des-mines',
+      nom: 'Le tri des mines',
+      crayons: {
+        orange: { traits: 1, longueur: 300 },
+        vert: { traits: 1, longueur: 300 }
+      },
+      notation: {
+        deuxEtoiles: { encreMax: 0.75, traitsMax: 1 },
+        troisEtoiles: { encreMax: 0.6, traitsMax: 1 }
+      }
+    }];
+  </script>
   <script src="pingu-jeu.js" defer></script>
 </head>
 <body>
