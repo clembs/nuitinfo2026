@@ -282,15 +282,6 @@ export class CoffeeLoader {
       messages: this.options.messages,
     });
     this.#syncSound();
-    if (this.visible && this.progress >= 100) this.#finishLoad();
-  }
-
-  #finishLoad() {
-    if (this.finishTimer != null) return;
-    this.finishTimer = window.setTimeout(() => {
-      this.finishTimer = null;
-      if (this.visible && this.progress >= 100) this.stop();
-    }, 900);
   }
 
   #apply(options = {}) {

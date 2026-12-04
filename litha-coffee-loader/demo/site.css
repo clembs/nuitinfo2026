@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #e4efe0;
+  color: #1b3326;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.page {
+  padding: 20px;
+}
+
+.visit {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: #143814;
+  color: #fff8ef;
+  font: inherit;
+  cursor: pointer;
+}
+
+.clicks {
+  color: #466354;
+  font-size: 14px;
+}
+
+.demo-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo-row button,
+.demo-sound {
+  border: 1px solid rgba(20, 56, 20, 0.25);
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: #fffdf8;
+  color: #143814;
+  font: 600 13px/1 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.demo-row button[aria-pressed="true"] {
+  background: #143814;
+  color: #fff8ef;
+}
+
+.demo-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-hint {
+  margin: 0;
+  color: #1f3d2f;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.litha-coffee-loader__kicker,
+.litha-coffee-loader__title {
+  display: none;
+}
+
+.litha-coffee-loader__dialog {
+  width: min(1100px, 100%);
+}
+
+.litha-coffee-loader [data-machine-host] {
+  height: min(70vh, 720px);
+}
