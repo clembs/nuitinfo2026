@@ -1,4 +1,4 @@
-import { db } from '#lib/server/db/index.ts';
+import { db } from '#lib/server/db/index.js';
 
 export async function load() {
 	const inventions = await db.query.inventions.findMany({
@@ -8,6 +8,8 @@ export async function load() {
 			thematiques: true
 		}
 	});
+
+	
 
 	return { inventions };
 }
