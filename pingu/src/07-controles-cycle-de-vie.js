@@ -283,6 +283,7 @@
     var pas = 1 / 60, n = 0;
     while (J.accu >= pas && n < 3) { physPas(pas); J.accu -= pas; n++; }
     if (n === 3) J.accu = 0;
+    physRetirerLettresHorsZone();
   }
 
   /**
