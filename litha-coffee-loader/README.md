@@ -17,7 +17,7 @@ Three.js n’est pas une dépendance npm. La scène le charge depuis un CDN au m
 npm run dev
 ```
 
-Ouvre [http://localhost:5173/](http://localhost:5173/). La page propose trois vues (accueil, goût et éthique, atelier) et pilote le vrai `CoffeeLoader` : époques `2026`, `2036`, `2046`, boissons, progression, son et mouvement réduit.
+Ouvre [http://localhost:5173/](http://localhost:5173/). La page montre la machine : choix de l’époque, choix du café, son, remplissage, puis la tasse retournée sur la pousse pour faire grandir l’arbre.
 
 ## Build
 
@@ -62,7 +62,7 @@ loader.stop();
 
 `show()`, `update()` et `stop()` renvoient le loader. `loader.visible` vaut `true` tant que la modale est ouverte.
 
-`show()` seul ouvre la modale sur la progression déjà connue (0 % au départ) et affiche une barre chiffrée. Il n’y a pas de barre indéterminée. `update(valeur)` fixe la progression entre 0 et 100. À 100 %, la modale se ferme seule après un court instant.
+`show()` seul ouvre la modale sur la progression déjà connue (0 % au départ) et affiche une barre chiffrée. Il n’y a pas de barre indéterminée. `update(valeur)` fixe la progression entre 0 et 100. À 100 %, la modale reste ouverte : on peut encore retourner la tasse sur la pousse. `stop()` la ferme.
 
 `stop()` masque la modale, rend les clics à la page, coupe le son et redonne le focus.
 
