@@ -118,12 +118,13 @@
   }
 
   function placerPingouinDepart() {
-    var d = N.def.depart, x, y;
+    var d = N.def.depart, x, y, bouton = J.boutonCommencer && rectDoc(J.boutonCommencer);
     if (d) { var r = resoudreRect(d, 0, 0); x = r.x; y = r.y; }
-    else if (J.rectCommencer) { x = J.rectCommencer.x - 50; y = J.rectCommencer.y + J.rectCommencer.h / 2; }
-    else { x = window.scrollX + 120; y = window.scrollY + window.innerHeight / 2; }
+    else if (bouton && bouton.w && bouton.h) { x = bouton.x - 50; y = bouton.y + bouton.h / 2; }
+    else { x = window.scrollX + window.innerWidth / 2; y = window.scrollY + window.innerHeight / 2; }
     var c = CONFIG.pingouin.collision / 2;
     PG.x = borner(x, c, J.monde.w - c); PG.y = borner(y, c, J.monde.h - c);
+    afficherPingouin();
   }
 
   /**
