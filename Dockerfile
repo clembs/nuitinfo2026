@@ -29,5 +29,4 @@ COPY package.json bun.lock* ./
 COPY drizzle.config.ts ./
 COPY ./src/lib/server/db ./src/lib/server/db
 RUN bun install
-COPY drizzle ./drizzle
-CMD ["bunx", "drizzle-kit", "push", "--force"]
+CMD ["bun", "run", "db:push", "--force"]
