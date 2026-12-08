@@ -10,8 +10,8 @@ services:
     volumes:
       - mysqldata:/var/lib/mysql
       # Exécutés dans l'ordre alphabétique, uniquement quand le volume est vide
-      - ./docker/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      # - ./docker/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      # - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       # En TCP (127.0.0.1) : le serveur temporaire qui exécute les scripts d'init n'écoute pas le réseau,
       # le conteneur n'est donc « healthy » qu'une fois schema.sql et seed.sql chargés
@@ -21,15 +21,26 @@ services:
       retries: 20
       start_period: 30s
 
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: mysql://root:mysecretpassword@db:3306/local?allowPublicKeyRetrieval=true
+    depends_on:
+      db:
+        condition: service_healthy
+
   site:
     build: .
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql://root:mysecretpassword@db:3306/local?allowPublicKeyRetrieval=true
-      # ORIGIN: http://localhost:3000
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     labels:
       - traefik.enable=true
       - traefik.http.middlewares.redirect-www-to-non-www.redirectregex.regex=^(http|https)://www\.(.+)

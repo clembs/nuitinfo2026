@@ -21,3 +21,13 @@ COPY --from=build /app/build ./build
 USER node
 EXPOSE 3000
 CMD ["node", "build/index.js"]
+
+# Étape migrate : image de build + config drizzle, ne sert qu'au one-shot
+FROM build AS migrate
+WORKDIR /app
+COPY package.json bun.lock* ./
+COPY drizzle.config.ts ./
+COPY ./src/lib/server/db ./src/lib/server/db
+RUN bun install
+COPY drizzle ./drizzle
+CMD ["bunx", "drizzle-kit", "push", "--force"]
