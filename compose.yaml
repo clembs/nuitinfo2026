@@ -24,8 +24,8 @@ services:
   site:
     build: .
     restart: always
-    ports:
-      - 3000:3000
+    expose:
+      - "3000"
     environment:
       DATABASE_URL: mysql://root:mysecretpassword@db:3306/local?allowPublicKeyRetrieval=true
       ORIGIN: http://localhost:3000
